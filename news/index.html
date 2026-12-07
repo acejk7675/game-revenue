@@ -61,9 +61,10 @@ h1{font-size:15px;margin:0 0 10px;font-weight:700;opacity:.9;position:relative}
 @media (prefers-color-scheme:dark){.hot span{color:#ffd2bd;background:#4a2a3a}}
 .rk{display:inline-block;min-width:26px;text-align:center;font-weight:800;color:#fff;background:var(--acc);border-radius:8px;padding:0 7px;margin-right:6px;font-size:13px}
 .card{position:relative}
-.heart{position:absolute;top:8px;right:10px;width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.heart{position:absolute;top:8px;right:10px;width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:var(--mute);cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .heart[aria-pressed=true]{color:#ff5a64}
-.heart svg{width:26px;height:26px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;overflow:visible;transition:transform .12s ease-out,color .22s ease}
+.heart svg{width:26px;height:26px;fill:transparent;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;overflow:visible;transition:transform .12s ease-out,color .22s ease,fill .22s ease,stroke-width .22s ease}
+.heart[aria-pressed=true] svg{fill:currentColor;stroke-width:2.4}
 .heart.down svg{transform:scale(.78)}
 .heart.pop svg{animation:pop .36s ease-out}
 @keyframes pop{0%{transform:scale(.78)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
