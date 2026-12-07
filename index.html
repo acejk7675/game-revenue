@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>게임 매출지표 2026 — 글로벌·한국 / 모바일·PC</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f9f9f9; --s1:#ffffff; --tx:#191919; --tx2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --ring:rgba(11,11,11,.10); --hover:rgba(11,11,11,.05);
+  --mobile:#257de0; --pc:#f47230; --console:#00b894; --corp:#6a4ce2; --mute:#c9c9c9;
+  --ok:#006c10; --bad:#b3261e;
+  --gray:#8a8a8a;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#0b0b0b; --s1:#191919; --tx:#efefef; --tx2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --ring:rgba(255,255,255,.10); --hover:rgba(255,255,255,.07);
+    --mobile:#338ced; --pc:#e76624; --console:#00a888; --corp:#9887ef; --mute:#4a4a4a;
+    --ok:#53c556; --bad:#ff8a80;
+    --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0b0b; --s1:#191919; --tx:#efefef; --tx2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --ring:rgba(255,255,255,.10); --hover:rgba(255,255,255,.07);
+  --mobile:#338ced; --pc:#e76624; --console:#00a888; --corp:#9887ef; --mute:#4a4a4a;
+  --ok:#53c556; --bad:#ff8a80;
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 48px}
+header{padding:20px 2px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:700}
+.asof{color:var(--tx2);font-size:12.5px;margin-top:2px}
+.icon-btn{border:1px solid var(--ring);background:var(--s1);color:var(--tx);border-radius:10px;min-width:40px;height:40px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 10px;display:grid;gap:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s1);border:1px solid var(--ring);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--tx2);font:inherit;font-size:14px;font-weight:600;padding:9px 6px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.seg button:not([aria-pressed="true"]):hover{background:var(--hover)}
+.hero{padding:18px 4px 6px}
+.hero .k{font-size:13px;color:var(--tx2)}
+.hero .v{font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px;overflow-wrap:anywhere}
+.hero .d{font-size:13.5px;color:var(--tx2)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tile{background:var(--s1);border:1px solid var(--ring);border-radius:14px;padding:11px 10px;min-width:0}
+.tile .l{font-size:11.5px;color:var(--tx2);line-height:1.3}
+.tile .n{font-size:19px;font-weight:700;margin-top:3px;line-height:1.15;overflow-wrap:anywhere}
+.tile .s{font-size:11.5px;color:var(--tx2);margin-top:3px;line-height:1.3}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.card{background:var(--s1);border:1px solid var(--ring);border-radius:16px;padding:14px 14px 12px;margin:12px 0}
+.card h2{font-size:15.5px;margin:0;font-weight:700}
+.card .sub{font-size:12.5px;color:var(--tx2);margin:2px 0 10px}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tbtn{border:1px solid var(--ring);background:transparent;color:var(--tx2);border-radius:8px;font:inherit;font-size:12px;padding:4px 9px;cursor:pointer;flex:none;min-height:30px}
+.src{font-size:11.5px;color:var(--tx2);margin-top:10px;line-height:1.4}
+.note{font-size:12.5px;color:var(--tx2);margin-top:8px;line-height:1.45;border-top:1px solid var(--grid);padding-top:8px}
+.hrow{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;padding:5px 0}
+.hrow .lab{font-size:13px;line-height:1.25}
+.hrow .tr{display:flex;align-items:center;gap:6px;min-width:0}
+.bar{height:14px;border-radius:0 4px 4px 0;flex:none;min-width:2px;transition:filter .12s}
+.mark{outline:none;cursor:default}
+.mark:hover .bar,.mark:focus-visible .bar,.mark:hover .cbar,.mark:focus-visible .cbar,.mark:hover .sgm,.mark:focus-visible .sgm{filter:brightness(1.12) saturate(1.1)}
+.mark:focus-visible{box-shadow:0 0 0 2px var(--tx);border-radius:4px}
+.val{font-size:12.5px;font-weight:600;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:4px;height:176px;border-bottom:1px solid var(--axis);position:relative;
+  background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--grid) calc(25% - 1px),var(--grid) 25%)}
+.cwrap{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.cwrap .cv{font-size:11px;font-weight:600;margin-bottom:3px;white-space:nowrap}
+.cbar{width:min(22px,70%);border-radius:4px 4px 0 0;transition:filter .12s}
+.cgap{font-size:11px;color:var(--tx2);margin-bottom:4px}
+.xlab{display:flex;gap:4px;margin-top:5px}
+.xlab span{flex:1;text-align:center;font-size:11px;color:var(--tx2);min-width:0}
+.axis-note{font-size:11px;color:var(--tx2);margin:0 0 4px}
+.segbar{display:flex;gap:2px;height:28px}
+.sgm{height:28px;border-radius:4px;display:flex;align-items:center;padding-left:7px;font-size:12px;font-weight:600;color:#fff;overflow:visible;white-space:nowrap;transition:filter .12s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+th{font-size:11.5px;color:var(--tx2);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11.5px;color:var(--tx2);border:1px solid var(--ring);border-radius:6px;padding:0 6px;margin-left:4px}
+ol.rank{list-style:none;margin:0;padding:0}
+ol.rank li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--grid);font-size:13.5px;align-items:center}
+ol.rank li:last-child{border:0}
+ol.rank .no{color:var(--tx2);font-variant-numeric:tabular-nums;font-size:12.5px}
+ol.rank .mv{font-size:12px;color:var(--tx2);white-space:nowrap}
+.defs{font-size:12.5px;color:var(--tx2);line-height:1.5}
+.defs b{color:var(--tx)}
+.defs ul{padding-left:18px;margin:6px 0}
+.srcs{font-size:12px;line-height:1.55;color:var(--tx2)}
+.srcs a{color:var(--tx2);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.srcs div{padding:3px 0}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--tx);color:var(--bg);font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:9px;max-width:240px;opacity:0;transition:opacity .08s;box-shadow:0 4px 18px rgba(0,0,0,.22)}
+#tip b{display:block;font-size:14px}
+#tip.on{opacity:1}
+.fade{opacity:.55;transition:opacity .15s}
+@media (min-width:420px){.hrow{grid-template-columns:112px 1fr}}
+@media (forced-colors:active){.bar,.cbar,.sgm{forced-color-adjust:none;border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>게임 매출지표 2026</h1>
+      <div class="asof">기준일 2026-12-07 · 언론 보도·공개 리포트 수치만 사용</div>
+    </div>
+    <button class="icon-btn" id="theme" aria-label="화면 테마 전환">☾</button>
+  </header>
+  <div class="filters" role="group" aria-label="보기 필터">
+    <div class="seg" id="fRegion" aria-label="지역"></div>
+    <div class="seg" id="fPlat" aria-label="플랫폼"></div>
+  </div>
+  <main id="view" aria-live="polite"></main>
+  <section class="card" id="defs"></section>
+  <section class="card"><h2>출처</h2><div class="srcs" id="srcs"></div></section>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* ---------- DATA (모든 수치는 출처 보도에서 가져온 값. 계산값은 calc 표시) ---------- */
+const SRC = {
+  nz26:{n:"Newzoo 2026 전망 (GamesIndustry.biz 보도)",u:"https://gamedev.net/news/5273/"},
+  nz25:{n:"Newzoo 2025 확정치 (PocketGamer.biz)",u:"https://www.pocketgamer.biz/global-games-revenue-surpasses-200bn-for-the-first-time-mobile-generates-113bn/"},
+  nzpl:{n:"Newzoo 플레이어 수 (GamesBeat)",u:"https://gamesbeat.com/global-players-could-reach-4-billion-by-2029-newzoo/"},
+  nzpc:{n:"Newzoo PC 성장률 (PocketGamer.biz)",u:"https://www.pocketgamer.biz/no-single-model-for-growth-says-newzoo/"},
+  stJan:{n:"Sensor Tower 2026년 1월",u:"https://sensortower.com/ko/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-january-2026-KR"},
+  stJul:{n:"Sensor Tower 2026년 7월",u:"https://sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-july-2026"},
+  stJulPg:{n:"PocketGamer.biz 7월 (전월 대비)",u:"https://www.pocketgamer.biz/mobile-games-make-66bn-in-july-as-honor-of-kings-leads-player-spending/"},
+  stAug:{n:"Sensor Tower 2026년 8월",u:"https://sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-august-2026"},
+  stSep:{n:"Sensor Tower 2026년 9월",u:"https://sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-september-2026"},
+  stOct:{n:"Sensor Tower 2026년 10월",u:"https://sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-october-2026"},
+  stQ3:{n:"Sensor Tower 3분기 리포트 (WN Hub)",u:"https://wnhub.io/news/analytics/item-52684"},
+  stH1:{n:"Sensor Tower 상반기 (Outlook Respawn)",u:"https://respawn.outlookindia.com/gaming/gaming-news/mobile-gaming-iap-revenue-drops-2-as-ad-spend-surges-in-2026"},
+  stQ2:{n:"Sensor Tower 2분기 (9to5Mac)",u:"https://9to5mac.com/2026/08/11/report-non-gaming-apps-drove-mobile-spending-growth-in-q2-as-games-fell-4-5/"},
+  st25:{n:"Sensor Tower State of Mobile 2026 (Outlook Respawn)",u:"https://respawn.outlookindia.com/amp/story/gaming/gaming-news/mobile-game-spending-reaches-818-billion-worldwide-in-2025"},
+  alinea:{n:"Alinea Analytics — Steam 2026 상반기",u:"https://alineaanalytics.substack.com/p/steam-is-having-another-record-year"},
+  alineaT:{n:"TechSpot — Alinea 신작 순위",u:"https://www.techspot.com/news/113102-steam-made-11-billion-last-6-months-most.html"},
+  alineaH2:{n:"Instant Gaming — 2025 하반기 비교",u:"https://news.instant-gaming.com/en/articles/20663-steam-generated-more-than-11-billion-in-revenue-during-the-first-half-of-2026"},
+  kr3n1k:{n:"인사이트 — 3N1K 3분기 실적",u:"https://www.insight.co.kr/news/581714"},
+  krNexon:{n:"전자신문 — 넥슨 3분기·누적",u:"https://www.etnews.com/20261110000459"},
+  krNc:{n:"한국센터 — 엔씨 3분기",u:"https://www.koreancenter.or.kr/news/articleView.html?idxno=1438028"},
+  krGp:{n:"뉴스토마토 — 구글플레이 상위 20위 국적",u:"https://newstomato.com/readnews.aspx?no=1318643"},
+  krTop:{n:"테크42 — 매출 1위 교체",u:"https://www.tech42.co.kr/?p=123772"},
+  krMid1:{n:"게임메카 — 펄어비스 3분기",u:"https://www.gamemeca.com/view.php?gid=1783414"},
+  krMid2:{n:"뉴스토마토 — 시프트업·카카오게임즈 등",u:"https://newstomato.com/ReadNews.aspx?no=1319944"},
+  krMid3:{n:"아이뉴스24 — 웹젠 3분기",u:"https://inews24.com/view/2023613"},
+  krMid4:{n:"게임메카 — 3분기 게임업계 종합",u:"https://www.gamemeca.com/view.php?gid=1783487"},
+  krA1:{n:"쿠키뉴스 — 빅4 2025 연간 매출",u:"https://www.kukinews.com/article/view/kuk202602240147"},
+  krA2:{n:"디지털데일리 — 스마일게이트 2025",u:"https://www.ddaily.co.kr/page/view/2026041417073986105"},
+  krA3:{n:"인벤글로벌 — 네오플 2025",u:"https://www.invenglobal.com/articles/20783/neople-reports-2025-revenue-of-107-trillion-22-decrease-year-on-year"},
+  krA4:{n:"게임메카 — 컴투스 2025",u:"https://www.gamemeca.com/en/view.php?gid=1771453"},
+  krA5:{n:"게임메카 — NHN 2025",u:"https://www.gamemeca.com/en/view.php?gid=1771432"},
+  krA6:{n:"바이라인 — 카카오게임즈 2025",u:"https://byline.network/2026/02/11-601/"},
+  krA7:{n:"디지털데일리 — 위메이드맥스 2025",u:"https://m.ddaily.co.kr/page/view/2026020917175551898"},
+  krA8:{n:"잡코리아 — 라이온하트스튜디오",u:"https://m.jobkorea.co.kr/company/43046139"},
+  krA9:{n:"인벤글로벌 — XL게임즈 2025",u:"https://www.invenglobal.com/articles/20382/xl-games-reports-2025-operating-loss-as-archeage-chronicles-development-ramps-up"},
+  krA10:{n:"인벤글로벌 — IMC게임즈 2025",u:"https://www.invenglobal.com/articles/20734/imc-games-posts-223-billion-in-2025-revenue-wipes-out-accumulated-deficit"},
+  krA11:{n:"인벤글로벌 — 아이언메이스 2025",u:"https://www.invenglobal.com/articles/20780/ironmace-reports-101-billion-operating-loss-in-2025-financial-strain-deepens"},
+  krAion:{n:"디아이투데이 — 센서타워 한국 시장 리포트",u:"https://ditoday.com/?p=156271"}
+};
+
+const D = {
+  mkt: { // Newzoo, $B
+    y25:{mobile:113.3, pc:43.6, console:44.7, total:201.6},
+    y26:{mobile:121.1, pc:45.9, console:46.9, total:213.9}
+  },
+  players26:{mobile:3.10, pc:0.977, console:0.651}, // 십억 명
+  monthly:[ // Sensor Tower: App Store+Google Play 게임 소비자 지출 ($B), 3rd-party Android 제외, 중국은 iOS만
+    {m:"1월",v:7.1,mom:"+1.4%",top:"왕자영요",src:"stJan"},
+    {m:"2월",v:null},{m:"3월",v:null},{m:"4월",v:null},{m:"5월",v:null},{m:"6월",v:null},
+    {m:"7월",v:6.6,mom:"약 +8%",top:"왕자영요",src:"stJul"},
+    {m:"8월",v:6.57,mom:"-1%",top:"왕자영요",src:"stAug"},
+    {m:"9월",v:6.13,mom:"-7%",top:"왕자영요",src:"stSep"},
+    {m:"10월",v:6.26,mom:"+1.7%",top:"로블록스 (왕자영요 2위)",src:"stOct"}
+  ],
+  q3top:[["왕자영요","–"],["가십 하버","▲2"],["화이트아웃 서바이벌","▼1"],["로얄 매치","▼1"],["모노폴리 GO!","▲1"],["캔디 크러시 사가","▲1"],["킹샷","▲1"],["로블록스","▲4"],["포켓몬 GO","▲12"],["코인 마스터","▼1"]],
+  augShare:[["미국",28.6],["중국 (iOS만)",16.7],["일본",12.2]],
+  steam:{h1_26:11.1, h2_25:10.3, h1_17:2.5, newShare:[["2024",29],["2025",27],["2026",21]],
+    top:[["Forza Horizon 6",197.7],["Resident Evil Requiem",194.5],["Crimson Desert",190.1]]},
+  kr:{ // 억원, 2026 3분기
+    rev:[["넥슨",12312,"+17%"],["크래프톤",9714,"+11.6%"],["엔씨소프트",6865,"+90.7%"],["넷마블",6347,"-8.8%"]],
+    op:[["넥슨",3718,"+11%"],["크래프톤",2250,"-35.5%"],["엔씨소프트",1196,"흑자 전환"],["넷마블",504,"-44.6%"]]
+  }
+};
+
+const CO=[
+ {n:'넥슨',rev:12312,revY:'+17%',op:3718,opY:'+11%',c:'c1'},
+ {n:'크래프톤',rev:9714,revY:'+11.6%',op:2250,opY:'-35.5%',c:'c2'},
+ {n:'엔씨소프트',rev:6865,revY:'+90.7%',op:1196,opY:'흑자 전환',c:'c3'},
+ {n:'넷마블',rev:6347,revY:'-8.8%',op:504,opY:'-44.6%',c:'c4'},
+ {n:'펄어비스',rev:1015,revY:'+18%',op:207,opY:'-8.8%',c:'c5'},
+ {n:'카카오게임즈',rev:691,revY:'-45.8%',op:-263,opY:'적자폭 약 5배 확대',c:'c6'},
+ {n:'시프트업',rev:462,revY:'-38.8%',op:207,opY:'-58.2%',c:'c7'},
+ {n:'웹젠',rev:360,revY:'-17.8%',op:53,opY:'-29.3%',c:'c8'}
+];
+const AN=[ // 2025 연간 (억원). op:null = 이번에 수집 못함
+ {n:'넥슨',rev:45072,op:null,c:'c1'},
+ {n:'크래프톤',rev:33266,op:null,c:'c2'},
+ {n:'넷마블',rev:28351,op:null,c:'c4'},
+ {n:'엔씨소프트',rev:15069,op:161,c:'c3'},
+ {n:'스마일게이트',rev:14365,op:3598,c:'gray',y:'매출 -5.6%, 영업이익 -30.1%'},
+ {n:'네오플 (넥슨 자회사)',rev:10700,op:7347,c:'gray',approx:true,y:'매출 약 -22%'},
+ {n:'컴투스',rev:6938,op:24,c:'gray',y:'영업이익 -60.7%'},
+ {n:'NHN (게임부문만)',rev:4789,op:null,c:'gray'},
+ {n:'카카오게임즈',rev:4650,op:-396,c:'c6',y:'매출 약 -26%, 적자 전환'},
+ {n:'위메이드맥스',rev:1488,op:-487,c:'gray',y:'매출 +98.5%'},
+ {n:'라이온하트 스튜디오',rev:856.5,op:175.5,c:'gray',y:'매출 -7%, 영업이익 -54% (개별)'},
+ {n:'XL게임즈',rev:311,op:-241.6,c:'gray'},
+ {n:'IMC게임즈',rev:223,op:126,c:'gray'},
+ {n:'아이언메이스',rev:105,op:-101,c:'gray'}
+];
+const fmtR=v=>fmtKRW(Math.round(v));
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k]; if(v==null||v===false) continue;
+    if(k==='class') e.className=v; else if(k==='style') e.style.cssText=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+const fmtB=v=>"$"+(v>=100? v.toFixed(1): v>=10? v.toFixed(1): String(v))+"B";
+const fmtKRW=v=>v>=10000? `${Math.floor(v/10000)}조 ${(v%10000).toLocaleString('ko-KR')}억원` : `${v.toLocaleString('ko-KR')}억원`;
+const col=c=>`var(--${c})`;
+
+/* tooltip */
+const tip=$('#tip');
+function showTip(t){
+  const r=t.getBoundingClientRect(); const raw=t.dataset.tip.split('||');
+  tip.replaceChildren(el('b',null,raw[0]), raw[1]||'');
+  tip.classList.add('on');
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=r.left+r.width/2-w/2; x=Math.max(8,Math.min(innerWidth-w-8,x));
+  let y=r.top-h-8; if(y<8) y=r.bottom+8;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+const hideTip=()=>tip.classList.remove('on');
+document.addEventListener('pointerover',e=>{const t=e.target.closest('.mark');if(t)showTip(t)});
+document.addEventListener('pointerout',e=>{if(e.target.closest('.mark')&&e.pointerType==='mouse')hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('.mark');if(t)showTip(t)});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('click',e=>{const t=e.target.closest('.mark'); if(t) showTip(t); else hideTip();});
+addEventListener('scroll',hideTip,{passive:true});
+
+/* chart parts */
+function markAttrs(label,text,extra){
+  return {class:'mark',tabindex:0,'data-tip':label+'||'+text+(extra?' · '+extra:''),'aria-label':label+' '+text+(extra?' '+extra:'')};
+}
+function hbar(rows,{max}={}){
+  const m=max||Math.max(...rows.map(r=>r.value));
+  return el('div',{role:'list'}, rows.map(r=>
+    el('div',{class:'hrow mark',role:'listitem',tabindex:0,'data-tip':r.label+'||'+r.text+(r.tip?' · '+r.tip:''),'aria-label':r.label+' '+r.text},
+      el('div',{class:'lab'},r.label),
+      el('div',{class:'tr'},
+        r.loss?null:el('div',{class:'bar',style:`width:${Math.max(.5,r.value/m*(100-26))}%;background:${col(r.color||'mobile')}`}),
+        el('span',{class:'val'},r.text)))));
+}
+function colchart(rows,{unit,max}={}){
+  const m=max||Math.max(...rows.map(r=>r.value||0));
+  const plotH=176-22;
+  const cols=el('div',{class:'cols',role:'list'}, rows.map(r=>{
+    if(r.value==null) return el('div',{class:'cwrap mark',role:'listitem',tabindex:0,'data-tip':r.label+'||미수집 (보도 수치 없음)','aria-label':r.label+' 미수집'},
+        el('div',{class:'cgap'},'–'));
+    return el('div',{class:'cwrap mark',role:'listitem',tabindex:0,'data-tip':r.label+'||'+r.text+(r.tip?' · '+r.tip:''),'aria-label':r.label+' '+r.text},
+      el('div',{class:'cv'},r.short||r.text),
+      el('div',{class:'cbar',style:`height:${Math.max(2,r.value/m*plotH)}px;background:${col(r.color||'mobile')}`}));
+  }));
+  const xl=el('div',{class:'xlab'}, rows.map(r=>el('span',null,r.label)));
+  return el('div',null, unit?el('p',{class:'axis-note'},unit):null, cols, xl);
+}
+function segbar(parts){
+  const tot=parts.reduce((a,p)=>a+p.value,0);
+  const bar=el('div',{class:'segbar',role:'list'}, parts.map(p=>{
+    const pct=p.value/tot*100;
+    return el('div',{...markAttrs(p.label,p.text,pct.toFixed(1)+'%'),role:'listitem',class:'mark sgm',
+      style:`flex:${p.value} 1 0;background:${col(p.color)}`}, pct>=17?p.inner:'');
+  }));
+  const lg=el('div',{class:'legend'}, parts.map(p=>el('span',null,el('i',{style:`background:${col(p.color)}`}),p.label)));
+  return el('div',null,bar,lg);
+}
+function table(head,rows){
+  return el('table',null,
+    el('thead',null,el('tr',null,head.map((h,i)=>el('th',{class:i?'r':''},h)))),
+    el('tbody',null,rows.map(r=>el('tr',null,r.map((c,i)=>el('td',{class:i?'r':''},c))))));
+}
+/* card with chart/table twin */
+function card({title,sub,chart,tbl,src,note,legend}){
+  let showTbl=false;
+  const body=el('div');
+  const btn=el('button',{class:'tbtn','aria-pressed':'false'},'표로 보기');
+  function paint(){
+    body.replaceChildren(showTbl? table(...tbl): chart());
+    btn.textContent=showTbl?'차트로 보기':'표로 보기';
+    btn.setAttribute('aria-pressed',String(showTbl));
+  }
+  btn.addEventListener('click',()=>{showTbl=!showTbl;paint();hideTip()});
+  paint();
+  return el('section',{class:'card'},
+    el('div',{class:'top'},el('div',null,el('h2',null,title),sub?el('div',{class:'sub'},sub):null),tbl?btn:null),
+    legend||null, body,
+    note?el('div',{class:'note'},note):null,
+    src?el('div',{class:'src'},'출처: '+src):null);
+}
+function legendOf(items){return el('div',{class:'legend',style:'margin:0 0 8px'},items.map(([c,t])=>el('span',null,el('i',{style:`background:${col(c)}`}),t)))}
+function tile(l,n,s,cls){return el('div',{class:'tile'},el('div',{class:'l'},l),el('div',{class:'n'},n),s?el('div',{class:'s '+(cls||'')},s):null)}
+function hero(k,v,d){return el('div',{class:'hero'},el('div',{class:'k'},k),el('div',{class:'v'},v),el('div',{class:'d'},d))}
+function textCard(title,html,src){return el('section',{class:'card'},el('h2',null,title),el('div',{class:'defs',style:'margin-top:6px'},html),src?el('div',{class:'src'},'출처: '+src):null)}
+
+/* ---------- views ---------- */
+const PL={mobile:'모바일',pc:'PC',console:'콘솔'};
+function marketRows(){
+  const rows=[];
+  for(const p of ['mobile','console','pc']){
+    rows.push({label:PL[p]+' 2025',value:D.mkt.y25[p],text:fmtB(D.mkt.y25[p]),color:'mute'});
+    rows.push({label:PL[p]+' 2026F',value:D.mkt.y26[p],text:fmtB(D.mkt.y26[p]),color:p});
+  }
+  return rows;
+}
+function vGlobalAll(){
+  const m=D.mkt;
+  return [
+    hero('2026 글로벌 게임 시장 전망 (Newzoo)','$213.9B','2025년 $201.6B 대비 +6.1% · 소비자 지출 기준, 하드웨어·광고 제외'),
+    el('div',{class:'tiles'},
+      tile('모바일','$121.1B','전체의 57%'),
+      tile('콘솔','$46.9B','+5.1%','up'),
+      tile('PC','$45.9B','+5.3%','up')),
+    card({title:'플랫폼별 매출: 2025 확정 vs 2026 전망',sub:'단위 $B · 회색 = 2025, 색 = 2026 전망',
+      legend:legendOf([['mute','2025'],['mobile','모바일 2026'],['console','콘솔 2026'],['pc','PC 2026']]),
+      chart:()=>hbar(marketRows(),{max:130}),
+      tbl:[['플랫폼','2025','2026F'],['모바일','$113.3B','$121.1B'],['콘솔','$44.7B','$46.9B'],['PC','$43.6B','$45.9B'],['합계','$201.6B','$213.9B']],
+      src:'Newzoo (2025 확정치·2026 전망)',
+      note:'콘솔은 GTA VI(11월 출시) 효과가 전망의 핵심. GTA VI가 없다면 전년 대비 하락했을 것이라는 Newzoo 분석가 발언이 보도됨.'}),
+    card({title:'2026 시장 구성 (전망)',sub:'플랫폼별 매출 비중',
+      chart:()=>segbar([
+        {label:'모바일',value:m.y26.mobile,text:fmtB(m.y26.mobile),color:'mobile',inner:'57%'},
+        {label:'콘솔',value:m.y26.console,text:fmtB(m.y26.console),color:'console',inner:'22%'},
+        {label:'PC',value:m.y26.pc,text:fmtB(m.y26.pc),color:'pc',inner:'21%'}]),
+      tbl:[['플랫폼','2026F','비중(계산)'],['모바일','$121.1B','56.6%'],['콘솔','$46.9B','21.9%'],['PC','$45.9B','21.5%']],
+      src:'Newzoo. 비중은 보도된 금액으로 계산한 값(모바일 57%·콘솔 22%는 보도 수치)'}),
+    card({title:'2026 플레이어 수 (전망)',sub:'단위 십억 명 · 플랫폼 중복 이용자 포함',
+      chart:()=>hbar([
+        {label:'모바일',value:3.10,text:'31억 명',color:'mobile'},
+        {label:'PC',value:.977,text:'9.77억 명',color:'pc'},
+        {label:'콘솔',value:.651,text:'6.51억 명',color:'console'}],{max:3.4}),
+      tbl:[['플랫폼','2026F 플레이어'],['모바일','31.0억 명 (84%)'],['PC','9.77억 명 (26%)'],['콘솔','6.51억 명 (18%)']],
+      src:'Newzoo (GamesBeat 보도)',
+      note:'전체 플레이어는 37억 명 전망. 모바일 다운로드는 2026 상반기 전년 대비 25% 감소(Newzoo)했지만 매출은 기존 이용자 과금 심화로 늘어나는 구조.'})
+  ];
+}
+function vGlobalMobile(){
+  const rows=D.monthly.map(x=>({label:x.m,value:x.v,text:x.v==null?'':'$'+x.v+'B',short:x.v==null?'':String(x.v),tip:x.mom?'전월 대비 '+x.mom:'',color:'mobile'}));
+  return [
+    hero('2026 글로벌 모바일 게임 시장 전망 (Newzoo)','$121.1B','2025년 $113.3B (+10.7%) · 플랫폼 수수료 포함 매출, D2C·미니게임 포함'),
+    el('div',{class:'tiles'},
+      tile('2026 상반기 IAP','$40B','전년 대비 -2%','down'),
+      tile('2분기 게임 IAP','$19.2B','전년 대비 -4.5%','down'),
+      tile('2025 연간 IAP','$81.8B','Sensor Tower')),
+    card({title:'월별 글로벌 모바일 게임 소비자 지출',sub:'단위 $B · App Store + Google Play',
+      chart:()=>colchart(rows,{unit:'$B, 0부터 시작 · “–”는 보도 수치를 수집하지 못한 달',max:8}),
+      tbl:[['월','지출','전월 대비'],...D.monthly.map(x=>[x.m,x.v==null?'미수집':'$'+x.v+'B',x.mom||'–'])],
+      src:'Sensor Tower 월간 리포트(1·7·8·9·10월)',
+      note:'Sensor Tower 수치는 서드파티 안드로이드 마켓을 제외하고 중국은 iOS만 집계해, Newzoo 시장 규모($121.1B)와 직접 비교할 수 없습니다. 11월 이후는 아직 미공개.'}),
+    card({title:'월별 글로벌 매출 1위 타이틀',sub:'Sensor Tower 월간 순위',
+      chart:()=>el('div',null,table(['월','1위'],D.monthly.filter(x=>x.top).map(x=>[x.m,x.top]))),
+      src:'Sensor Tower 월간 리포트',
+      note:'2~6월 1위는 이번 수집에서 확인하지 못했습니다. 10월에 로블록스가 왕자영요를 제치고 1위.'}),
+    card({title:'3분기 글로벌 모바일 게임 매출 TOP 10',sub:'7~9월 합산 · 우측은 직전 분기 대비 순위 변화',
+      chart:()=>el('ol',{class:'rank'},D.q3top.map((r,i)=>el('li',null,el('span',{class:'no'},i+1),el('span',null,r[0]),el('span',{class:'mv'},r[1])))),
+      tbl:[['순위','타이틀','변동'],...D.q3top.map((r,i)=>[String(i+1),r[0],r[1]])],
+      src:'Sensor Tower 3분기 리포트'}),
+    card({title:'국가별 매출 비중 (2026년 8월)',sub:'글로벌 모바일 게임 소비자 지출 대비 %',
+      chart:()=>hbar(D.augShare.map(r=>({label:r[0],value:r[1],text:r[1]+'%',color:'mobile'})),{max:40}),
+      tbl:[['국가','비중'],...D.augShare.map(r=>[r[0],r[1]+'%'])],
+      src:'Sensor Tower 2026년 8월'})
+  ];
+}
+function vGlobalPC(){
+  const s=D.steam;
+  return [
+    hero('2026 글로벌 PC 게임 시장 전망 (Newzoo)','$45.9B','2025년 $43.6B(+12.0%, Newzoo 역대 최고 성장률) 대비 +5.3%'),
+    el('div',{class:'tiles'},
+      tile('Steam 상반기','$11.1B','전년 대비 +14.5% (추정)','up'),
+      tile('구작 비중','79%','Steam 매출 중 출시 이전 타이틀'),
+      tile('2026 신작 비중','21%','2025년 27% · 2024년 29%','down')),
+    card({title:'Steam 반기별 총매출 (추정)',sub:'단위 $B · Alinea Analytics 추정 gross',
+      chart:()=>hbar([
+        {label:'2017 상반기',value:s.h1_17,text:'2.5 미만',color:'mute'},
+        {label:'2025 하반기',value:s.h2_25,text:fmtB(s.h2_25),color:'mute'},
+        {label:'2026 상반기',value:s.h1_26,text:fmtB(s.h1_26),color:'pc',tip:'역대 최고 반기'}],{max:13}),
+      tbl:[['반기','Steam 총매출(추정)'],['2017 상반기','$2.5B 미만'],['2025 하반기','$10.3B'],['2026 상반기','$11.1B']],
+      src:'Alinea Analytics (Steam gross revenue, 추정)',
+      note:'2025 연간은 약 $20B 추정. 2026 상반기 한 번에 2020년 연간을 넘어섰다고 보도됨.'}),
+    card({title:'Steam 매출 중 해당 연도 신작 비중',sub:'상반기 기준 %',
+      chart:()=>colchart(s.newShare.map(r=>({label:r[0]+' 상반기',value:r[1],text:r[1]+'%',short:r[1]+'%',color:r[0]==='2026'?'pc':'mute'})),{unit:'% · 해당 연도 출시작이 낸 매출 비중',max:35}),
+      tbl:[['상반기','신작 비중'],...s.newShare.map(r=>[r[0],r[1]+'%'])],
+      src:'Alinea Analytics',
+      note:'신작보다 구작(할인·번들·DLC)에서 매출이 나오는 구조가 더 강해지는 추세.'}),
+    card({title:'2026 상반기 Steam 신작 매출 TOP 3',sub:'단위 백만 달러 · 추정',
+      chart:()=>hbar(s.top.map(r=>({label:r[0],value:r[1],text:'$'+r[1]+'M',color:'pc'})),{max:240}),
+      tbl:[['타이틀','추정 매출'],...s.top.map(r=>[r[0],'$'+r[1]+'M'])],
+      src:'Alinea Analytics (TechSpot 보도)'})
+  ];
+}
+function vKrAll(){
+  const k=D.kr;
+  const yo=(a)=>a.map(r=>[r[0],fmtKRW(r[1]),r[2]]);
+  return [
+    hero('2026 3분기 매출 1위 — 넥슨','1조 2,312억','영업이익 3,718억원 · 매출 +17%, 영업이익 +11% (전년 동기 대비)'),
+    el('div',{class:'tiles'},
+      tile('엔씨 매출','+90.7%','6,865억원 · 영업이익 흑자 전환','up'),
+      tile('크래프톤 영업이익','-35.5%','매출은 +11.6%, 분기 최대','down'),
+      tile('넷마블 영업이익','-44.6%','매출 -8.8%','down')),
+    card({title:'3분기 매출 순위',sub:'단위 억원 · 기업마다 고유 색 · 막대 탭하면 전년 동기 대비',
+      chart:()=>hbar(CO.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:fmtKRW(c.rev),tip:'매출 전년 동기 대비 '+c.revY,color:c.c})),{max:14500}),
+      tbl:[['순위·회사','3Q 매출','YoY'],...CO.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>[(i+1)+' '+c.n,fmtKRW(c.rev),c.revY])],
+      src:'인사이트 3N1K 정리, 전자신문, 한국센터, 게임메카, 뉴스토마토, 아이뉴스24'}),
+    card({title:'3분기 영업이익 순위',sub:'단위 억원 · 적자는 막대 없이 표기',
+      chart:()=>hbar(CO.slice().sort((x,y)=>y.op-x.op).map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:c.op<0?'▼ 적자 '+fmtKRW(-c.op):fmtKRW(c.op),tip:'영업이익 전년 동기 대비 '+c.opY,color:c.c})),{max:4800}),
+      tbl:[['순위·회사','3Q 영업이익','YoY'],...CO.slice().sort((x,y)=>y.op-x.op).map((c,i)=>[(i+1)+' '+c.n,c.op<0?'적자 '+fmtKRW(-c.op):fmtKRW(c.op),c.opY])],
+      src:'위와 동일',
+      note:'펄어비스·시프트업은 영업이익 207억원으로 동률(각각 다른 보도). 펄어비스 감소율은 보도 제목(-7.7%)과 본문(-8.8%)이 달라 본문 수치를 썼습니다. 컴투스는 흑자/적자 전환 보도가 엇갈려, 위메이드·데브시스터즈 등은 미수집이라 제외했습니다. 넥써쓰는 영업손실 47억원(적자 전환)으로만 보도됨.'}),
+    card({title:'2025 연간 매출 순위 (비상장 포함)',sub:'단위 억원 · 감사보고서·연간 실적 기준 · 위 3분기 순위와 기간이 다름',
+      chart:()=>hbar(AN.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:(c.approx?'약 ':'')+fmtR(c.rev),tip:c.y||'',color:c.c})),{max:56000}),
+      tbl:[['순위·회사','2025 매출','비고'],...AN.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>[(i+1)+' '+c.n,(c.approx?'약 ':'')+fmtR(c.rev),c.y||'–'])],
+      src:'쿠키뉴스(빅4), 디지털데일리(스마일게이트), 인벤글로벌(네오플), 게임메카(컴투스·NHN), 바이라인(카카오게임즈), 디지털데일리(위메이드맥스), 잡코리아(라이온하트), 인벤글로벌(XL·IMC·아이언메이스)',
+      note:'색이 있는 회사는 위 3분기 차트와 같은 색, 회색은 이번에 색을 배정하지 못한 회사입니다(구분 가능한 색이 8개뿐). 네오플은 넥슨 연결 실적에 포함되고 NHN은 게임부문 매출만이며 라이온하트는 개별 기준이라 합산·직접 비교에 주의하세요.'}),
+    card({title:'2025 연간 영업이익 순위',sub:'단위 억원 · 적자는 막대 없이 표기',
+      chart:()=>hbar(AN.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op).map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:c.op<0?'▼ 적자 '+fmtR(-c.op):fmtR(c.op),tip:c.y||'',color:c.c})),{max:8500}),
+      tbl:[['순위·회사','2025 영업이익'],...AN.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op).map((c,i)=>[(i+1)+' '+c.n,c.op<0?'적자 '+fmtR(-c.op):fmtR(c.op)])],
+      src:'위와 동일',
+      note:'넥슨·크래프톤·넷마블·NHN(게임부문)의 2025 영업이익은 이번에 확인하지 못해 순위에서 뺐습니다. 스마일게이트는 영업이익 3,598억원으로 전년보다 30.1% 감소.'}),
+    textCard('아직 수치를 못 찾은 회사',
+      '에이블게임즈, 기어스컨드(기어세컨드), 111퍼센트, 팀42, 에피드게임즈는 <b>공개 보도에서 매출을 찾지 못했습니다</b>(미수집). 111퍼센트는 재무 정보 사이트에 있으나 유료 열람이라 가져오지 못했습니다. 게임잡 전체 기업 목록은 이 환경에서 열 수 없어, 요청하신 회사와 보도에서 확인되는 회사 위주로 넣었습니다. 비상장사는 분기 실적을 공개하지 않아 연 1회 감사보고서 수치만 존재합니다.',null),
+    card({title:'넥슨·엔씨 1~3분기 누적',sub:'3분기 누적 기준',
+      chart:()=>el('div',null,table(['회사','누적 매출','비고'],[
+        ['넥슨','3조 7,920억원','영업이익 1조 2,088억원 · 역대 최대'],
+        ['엔씨소프트','2조 144억원','연간 가이던스 하단(2조원) 조기 달성']])),
+      src:'전자신문(넥슨), 한국센터(엔씨)',
+      note:'크래프톤·넷마블의 누적 수치는 수집하지 않았습니다. 기업 실적은 모바일·PC·콘솔 합산이며 플랫폼별로 나눌 수 없습니다.'})
+  ];
+}
+function vKrMobile(){
+  return [
+    hero('국내 구글플레이 매출 상위 20위 중 중국계','8개','10월 기준 · 한국 게임 9개, 기타 국가 3개'),
+    el('div',{class:'tiles'},
+      tile('올해 1위 교체','4번','양대 마켓 정상 변동'),
+      tile('도깨비의세계','400억원','출시 한 달 매출 (10/8 출시)'),
+      tile('아이온2 모바일','$38M','9월 기준 누적 IAP')),
+    card({title:'구글플레이 매출 상위 20위 — 게임 국적',sub:'2026년 10월',
+      chart:()=>segbar([
+        {label:'한국 9',value:9,text:'9개',color:'corp',inner:'9'},
+        {label:'중국 8',value:8,text:'8개',color:'mobile',inner:'8'},
+        {label:'기타 3 (미국·튀르키예 등)',value:3,text:'3개',color:'console',inner:'3'}]),
+      tbl:[['국적','게임 수'],['한국','9'],['중국','8'],['기타(미국·튀르키예 등)','3']],
+      src:'뉴스토마토 (구글플레이 매출 순위 기준)',
+      note:'‘열혈강호: 넥스트’는 한국 IP지만 중국 개발사(킹넷) 제작이라 중국계로 분류됨.'}),
+    textCard('올해 국내 매출 1위가 바뀐 순간',
+      '<ul><li><b>6월</b> 넷마블 ‘솔: 인챈트’ — 출시 약 22시간 만에 양대 마켓 1위</li><li><b>9월 10일</b> 스마일게이트 ‘이클립스: 더 어웨이크닝’ — 하루 만에 앱스토어, 닷새 만에 구글플레이 1위</li><li><b>10월 8일</b> 카카오게임즈 ‘도깨비의세계’ — 한 달 매출 400억원</li></ul>순위표 기준이 마켓(구글·애플)과 집계사마다 달라 같은 게임도 수십억 원씩 차이가 납니다.',
+      '테크42')
+  ];
+}
+function vKrPC(){
+  return [
+    hero('아이온2 Steam 지출 (출시 후 10월 18일까지)','$29M','같은 기간 모바일 인앱결제의 78배 · 무료 플레이로 10월 출시'),
+    el('div',{class:'tiles'},
+      tile('출시 첫날 이용자','100만+','Steam'),
+      tile('Steam 글로벌 1위','7일 연속','판매 순위'),
+      tile('모바일 누적 IAP','$38M','9월 기준, 한국 다운로드 1위')),
+    textCard('이번에 수집된 한국 PC 지표',
+      '한국 PC 게임 시장 전체의 매출 규모와 PC방 점유율은 이번 수집에서 <b>확인하지 못했습니다</b>(미수집). 보도에서 확인된 한국 PC 관련 수치는 엔씨 ‘아이온2’ Steam 성과뿐입니다.<br><br>한국 게임사의 분기 실적(넥슨·크래프톤 등)은 PC·모바일 합산이라 ‘한국 · 전체’ 탭에 있습니다.',
+      '디아이투데이 (센서타워 한국 시장 리포트)')
+  ];
+}
+const VIEWS={
+  'global|all':vGlobalAll,'global|mobile':vGlobalMobile,'global|pc':vGlobalPC,
+  'kr|all':vKrAll,'kr|mobile':vKrMobile,'kr|pc':vKrPC
+};
+
+/* ---------- state & render ---------- */
+const state={region:'global',plat:'all'};
+try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1];}catch(e){}
+const REGIONS=[['global','글로벌'],['kr','한국']];
+const PLATS=[['all','전체'],['mobile','모바일'],['pc','PC']];
+function seg(host,items,key){
+  host.replaceChildren(...items.map(([k,t])=>el('button',{type:'button','aria-pressed':String(state[key]===k),onclick:()=>{state[key]=k;render();window.scrollTo({top:0})}},t)));
+}
+function render(){
+  seg($('#fRegion'),REGIONS,'region'); seg($('#fPlat'),PLATS,'plat');
+  const v=$('#view'); v.classList.add('fade');
+  v.replaceChildren(...VIEWS[state.region+'|'+state.plat]());
+  requestAnimationFrame(()=>v.classList.remove('fade'));
+  hideTip();
+  try{history.replaceState(null,'','#'+state.region+'|'+state.plat)}catch(e){}
+}
+function renderStatic(){
+  $('#defs').replaceChildren(el('h2',null,'수치를 읽을 때 주의'),el('div',{class:'defs',style:'margin-top:6px'},
+    el('ul',null,
+      el('li',null,el('b',null,'Newzoo'),': 소비자 지출 기준 연간 시장 규모(플랫폼 수수료 포함, 광고·하드웨어 제외). 2026년은 전망치.'),
+      el('li',null,el('b',null,'Sensor Tower'),': App Store·Google Play 결제만 집계(서드파티 안드로이드·웹 상점 제외, 중국은 iOS만). 그래서 Newzoo보다 작게 나옵니다. 두 수치를 한 축에 섞지 마세요.'),
+      el('li',null,el('b',null,'Alinea (Steam)'),': 추정 총매출(gross). Valve 수취액이 아니며 추정치입니다.'),
+      el('li',null,el('b',null,'한국 기업 실적'),': 연결 기준 원화, 모바일·PC·콘솔 합산. 환율·일회성 비용에 따라 이익이 크게 변합니다.'),
+      el('li',null,el('b',null,'미수집'),': 2~6월 월별 모바일 지출, 한국 PC 시장 규모·PC방 점유율은 이번 수집에서 확인하지 못해 비워 두었습니다.'))));
+  $('#srcs').replaceChildren(...Object.values(SRC).map(s=>el('div',null,el('a',{href:s.u,target:'_blank',rel:'noopener noreferrer'},s.n))));
+}
+/* theme */
+$('#theme').addEventListener('click',()=>{
+  const root=document.documentElement;
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+});
+renderStatic(); render();
+</script>
+</body>
+</html>
