@@ -693,10 +693,10 @@ const VIEWS={
 
 /* ---------- state & render ---------- */
 const state={region:'global',plat:'all',q:'q3'};
-try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1]; if(['q1','q2','q3','ytd','y2020','y2021','y2022','y2023','y2024','y2025'].includes(h[2]))state.q=h[2];}catch(e){}
+try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1]; if(['q1','q2','q3','y2020','y2021','y2022','y2023','y2024','y2025'].includes(h[2]))state.q=h[2];}catch(e){}
 const REGIONS=[['global','글로벌'],['kr','한국']];
 const PLATS=[['all','전체'],['mobile','모바일'],['pc','PC']];
-const QS=[['q1','1분기'],['q2','2분기'],['q3','3분기'],['ytd','누적']];
+const QS=[['q1','1분기'],['q2','2분기'],['q3','3분기']];
 const QS3=QS.slice(0,3);
 function seg(host,items,key){
   host.replaceChildren(...items.map(([k,t])=>el('button',{type:'button','aria-pressed':String(state[key]===k),onclick:()=>{state[key]=k;render();window.scrollTo({top:0})}},t)));
