@@ -64,7 +64,7 @@ h1{font-size:15px;margin:0 0 10px;font-weight:700;opacity:.9;position:relative}
 .mini{position:absolute;left:50%;top:50%;pointer-events:none;fill:#ff5a64;stroke:#ff5a64;stroke-width:2.4;stroke-linejoin:round;overflow:visible}
 @media (prefers-reduced-motion:reduce){.heart.pop svg{animation:none}.heart svg{transition:none}}
 .card h2{padding-right:34px}
-.when{font-size:12px;color:var(--mute);margin-left:6px}
+.when{font-size:13px;font-weight:700;color:var(--mute);margin-left:6px}
 .empty{color:var(--mute);text-align:center;padding:28px 12px;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
 .note{color:var(--mute);font-size:12.5px;margin-top:18px}
 </style>
@@ -170,7 +170,7 @@ function render(){
     const c=document.createElement('article');c.className='card';
     if(state.cat==='top'){const r=document.createElement('span');r.className='rk';r.textContent=(items.indexOf(i)+1);c.appendChild(r)}
     const t=document.createElement('span');t.className='tag';t.textContent=CATNAME[i.cat];c.appendChild(t);
-    if(state.cat==='saved'&&i.date){const w=document.createElement('span');w.className='when';w.textContent=i.date.slice(5).replace('-','/');c.appendChild(w)}
+    if(state.cat==='saved'&&i.date){const w=document.createElement('span');w.className='when';const [yy,mm,dd]=i.date.split('-').map(Number);w.textContent=mm+'월 '+dd+'일 '+'일월화수목금토'[new Date(yy,mm-1,dd).getDay()]+'요일 소식';c.appendChild(w)}
     const hb=document.createElement('button');hb.className='heart';hb.type='button';const on=isSaved(i.url);hb.setAttribute('aria-pressed',on);hb.setAttribute('aria-label',on?'저장 취소':'저장');hb.innerHTML=HEART;hb.onclick=()=>toggleSave(i,day.date,hb);const dn=()=>hb.classList.add('down'),up=()=>hb.classList.remove('down');hb.addEventListener('pointerdown',dn);['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,up));c.appendChild(hb);
     const h=document.createElement('h2');h.textContent=i.title;c.appendChild(h);
     if(i.flag){const f=document.createElement('p');f.className='flag';f.textContent='⚠ '+i.flag;c.appendChild(f)}
