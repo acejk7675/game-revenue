@@ -43,11 +43,17 @@ h1{font-size:20px;line-height:1.3;margin:0;font-weight:700}
 .filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 10px;display:grid;gap:8px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s1);border:1px solid var(--ring);border-radius:12px;padding:3px;gap:3px}
 .seg button{border:0;background:transparent;color:var(--tx2);font:inherit;font-size:14px;font-weight:600;padding:9px 6px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg[hidden]{display:none}
 .seg button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
 .seg button:not([aria-pressed="true"]):hover{background:var(--hover)}
 .hero{padding:18px 4px 6px}
 .hero .k{font-size:13px;color:var(--tx2)}
 .hero .v{font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px;overflow-wrap:anywhere}
+.hero .v{font-size:52px}
+.krw{font-size:.62em;font-weight:500;color:var(--tx2);margin-left:5px;white-space:nowrap}
+.hero .v .krw,.tile .n .krw{display:block;margin:2px 0 0;font-size:.36em}
+.tile .n .krw{font-size:12.5px}
+.hrow .krw,.cwrap .krw{font-size:11px;margin-left:3px}
 .hero .d{font-size:13.5px;color:var(--tx2)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .tile{background:var(--s1);border:1px solid var(--ring);border-radius:14px;padding:11px 10px;min-width:0}
@@ -120,6 +126,7 @@ ol.rank .mv{font-size:12px;color:var(--tx2);white-space:nowrap}
   <div class="filters" role="group" aria-label="보기 필터">
     <div class="seg" id="fRegion" aria-label="지역"></div>
     <div class="seg" id="fPlat" aria-label="플랫폼"></div>
+    <div class="seg" id="fQ" aria-label="기간" hidden></div>
   </div>
   <main id="view" aria-live="polite"></main>
   <section class="card" id="defs"></section>
@@ -167,6 +174,30 @@ const SRC = {
   krA9:{n:"인벤글로벌 — XL게임즈 2025",u:"https://www.invenglobal.com/articles/20382/xl-games-reports-2025-operating-loss-as-archeage-chronicles-development-ramps-up"},
   krA10:{n:"인벤글로벌 — IMC게임즈 2025",u:"https://www.invenglobal.com/articles/20734/imc-games-posts-223-billion-in-2025-revenue-wipes-out-accumulated-deficit"},
   krA11:{n:"인벤글로벌 — 아이언메이스 2025",u:"https://www.invenglobal.com/articles/20780/ironmace-reports-101-billion-operating-loss-in-2025-financial-strain-deepens"},
+  krQ1:{n:"디지털데일리 — 2026 1분기 게임사 실적",u:"https://m.ddaily.co.kr/page/view/2026051717342692516"},
+  krQ2:{n:"한국경제 — 펄어비스 1분기",u:"https://www.hankyung.com/article/202605121386g"},
+  krQ3:{n:"파이낸셜뉴스 — 엔씨 1분기",u:"https://www.fnnews.com/news/202605130825497923"},
+  krQ4:{n:"씨이오스코어 — 넷마블 1분기",u:"https://ceoscoredaily.com/page/view/2026050716551062884"},
+  krQ5:{n:"네이버 증권 리포트 — 카카오게임즈 1분기",u:"https://stock.pstatic.net/stock-research/company/74/20260521_company_233235000.pdf"},
+  krQ6:{n:"더구루 — 2분기 게임사 실적(크래프톤)",u:"https://www.theguru.co.kr/news/article.html?no=105865"},
+  krQ7:{n:"디지털데일리 — 2분기 게임사 실적(넥슨)",u:"https://www.ddaily.co.kr/page/view/2026081410180855243"},
+  krQ8:{n:"세계일보 — 크래프톤 상반기",u:"https://www.segye.com/newsView/20260810518368"},
+  krQ9:{n:"세계일보 — 넥슨 상반기",u:"https://www.segye.com/newsView/20260816510535"},
+  krQ10:{n:"유스데일리 — 엔씨 2분기",u:"https://youthdaily.co.kr/news/article.html?no=225120"},
+  krQ11:{n:"아이뉴스24 — 넷마블 2분기",u:"https://www.inews24.com/view/1992280"},
+  krQ12:{n:"바이라인 — 펄어비스 2분기",u:"https://byline.network/2026/08/11-686/"},
+  krQ13:{n:"머니투데이 — 1분기 게임사 실적(크래프톤)",u:"https://news.mtn.co.kr/news-detail/2026051810272596705"},
+  stJun:{n:"Sensor Tower 2026년 6월 (지통재경 보도)",u:"https://www.webull.com/news/15229034414023680"},
+  krP1:{n:"디지털데일리 — 크래프톤 1분기 PC·모바일",u:"https://m.ddaily.co.kr/page/view/2026043018054219900"},
+  krP2:{n:"아이뉴스24 — 크래프톤 2분기",u:"https://inews24.com/view/1989997"},
+  krP3:{n:"이코노미스트 — 크래프톤 3분기 사업부문별",u:"https://economist.co.kr/article/view/ecn202611100064"},
+  krP4:{n:"비즈워치 — 엔씨 3분기 플랫폼별",u:"https://news.bizwatch.co.kr/article/mobile/2026/11/11/0021"},
+  krP5:{n:"딜사이트 — 엔씨 2·3분기 PC·모바일",u:"https://dealsite.co.kr/articles/172598"},
+  krP6:{n:"머니투데이 — 엔씨 1분기 PC 매출",u:"https://www.mt.co.kr/tech/2026/05/21/2026052016083785829"},
+  krP7:{n:"모바일게이머 — 크래프톤 모바일 상반기",u:"https://mobilegamer.biz/data-digest-sensor-towers-h1-analysis-hay-days-comeback-julys-top-games-big-krafton-numbers-and-more/"},
+  krP8:{n:"WN Hub — 글로벌 모바일 퍼블리셔 상반기",u:"https://wnhub.io/news/stores-and-publishing/item-51452"},
+  krP9:{n:"GameDev Reports — Sensor Tower 퍼블리셔",u:"https://gamedevreports.substack.com/p/sensor-tower-the-gaming-market-in"},
+  krP10:{n:"경향신문 — Steam 신작 매출 5위(서브노티카2)",u:"https://sports.khan.co.kr/en/article/202607271013007"},
   krAion:{n:"디아이투데이 — 센서타워 한국 시장 리포트",u:"https://ditoday.com/?p=156271"}
 };
 
@@ -178,7 +209,7 @@ const D = {
   players26:{mobile:3.10, pc:0.977, console:0.651}, // 십억 명
   monthly:[ // Sensor Tower: App Store+Google Play 게임 소비자 지출 ($B), 3rd-party Android 제외, 중국은 iOS만
     {m:"1월",v:7.1,mom:"+1.4%",top:"왕자영요",src:"stJan"},
-    {m:"2월",v:null},{m:"3월",v:null},{m:"4월",v:null},{m:"5월",v:null},{m:"6월",v:null},
+    {m:"2월",v:null},{m:"3월",v:null},{m:"4월",v:null},{m:"5월",v:null},{m:"6월",v:null,top:"화이트아웃 서바이벌",src:"stJun"},
     {m:"7월",v:6.6,mom:"약 +8%",top:"왕자영요",src:"stJul"},
     {m:"8월",v:6.57,mom:"-1%",top:"왕자영요",src:"stAug"},
     {m:"9월",v:6.13,mom:"-7%",top:"왕자영요",src:"stSep"},
@@ -204,6 +235,59 @@ const CO=[
  {n:'시프트업',rev:462,revY:'-38.8%',op:207,opY:'-58.2%',c:'c7'},
  {n:'웹젠',rev:360,revY:'-17.8%',op:53,opY:'-29.3%',c:'c8'}
 ];
+const QCOL={'위메이드':'gray','넥슨':'c1','크래프톤':'c2','엔씨소프트':'c3','넷마블':'c4','펄어비스':'c5','카카오게임즈':'c6','시프트업':'c7','웹젠':'c8'};
+const QD={
+ q1:{label:'1분기',rows:[
+  {n:'넥슨',rev:14201,revY:'+34%',op:5426,opY:'+40%'},
+  {n:'크래프톤',rev:13714,revY:'–',op:5616,opY:'–',calc:'op'},
+  {n:'넷마블',rev:6517,revY:'+4.5%',op:531,opY:'+6.8%'},
+  {n:'엔씨소프트',rev:5574,revY:'+55%',op:1133,opY:'+2070%'},
+  {n:'펄어비스',rev:3285,revY:'+419.8%',op:2121,opY:'+2584.8%'},
+  {n:'카카오게임즈',rev:829,revY:'-32.5%',op:null,opY:'–'},
+  {n:'위메이드',rev:1533,revY:'–',op:85,opY:'–'}],
+  miss:'시프트업·웹젠·컴투스 등의 1분기 수치는 이번에 확인하지 못했습니다. 카카오게임즈 영업손실은 보도마다 158억원/255억원으로 달라 순위에서 뺐습니다. 크래프톤 영업이익은 상반기 9,725억원에서 2분기 4,109억원을 뺀 계산값입니다. 넥슨 매출은 한 매체가 1조 4,021억원으로 적었으나 상반기 합계와 맞는 14,201억원을 썼습니다.',
+  src:'디지털데일리(넥슨), 머니투데이(크래프톤 1Q), 바이라인·씨이오스코어(넷마블), 파이낸셜뉴스(엔씨), 한국경제(펄어비스), 네이버 증권 리포트(카카오게임즈)'},
+ q2:{label:'2분기',rows:[
+  {n:'크래프톤',rev:12902,revY:'+94.9%',op:4109,opY:'+67.0%'},
+  {n:'넥슨',rev:11390,revY:'+2%',op:2943,opY:'-17%'},
+  {n:'엔씨소프트',rev:7705,revY:'+101.5%',op:1739,opY:'+1053%'},
+  {n:'넷마블',rev:7492,revY:'+4.4%',op:801,opY:'-20.8%'},
+  {n:'펄어비스',rev:1926,revY:'+247.7%',op:676,opY:'+7411.1%'}],
+  miss:'카카오게임즈·시프트업·웹젠·컴투스 등의 2분기 수치는 이번에 확인하지 못했습니다. 크래프톤이 2분기에 넥슨을 제치고 매출·영업이익 1위로 올라섰다고 보도됨.',
+  src:'더구루(크래프톤), 디지털데일리(넥슨), 유스데일리(엔씨), 아이뉴스24(넷마블), 바이라인(펄어비스)'},
+ q3:{label:'3분기',rows:[
+  {n:'넥슨',rev:12312,revY:'+17%',op:3718,opY:'+11%'},
+  {n:'크래프톤',rev:9714,revY:'+11.6%',op:2250,opY:'-35.5%'},
+  {n:'엔씨소프트',rev:6865,revY:'+90.7%',op:1196,opY:'흑자 전환'},
+  {n:'넷마블',rev:6347,revY:'-8.8%',op:504,opY:'-44.6%'},
+  {n:'펄어비스',rev:1015,revY:'+18%',op:207,opY:'-8.8%'},
+  {n:'카카오게임즈',rev:691,revY:'-45.8%',op:-263,opY:'적자폭 약 5배 확대'},
+  {n:'시프트업',rev:462,revY:'-38.8%',op:207,opY:'-58.2%'},
+  {n:'웹젠',rev:360,revY:'-17.8%',op:53,opY:'-29.3%'}],
+  miss:'펄어비스·시프트업은 영업이익이 207억원으로 동률(각각 다른 보도). 펄어비스 감소율은 보도 제목(-7.7%)과 본문(-8.8%)이 달라 본문 수치를 썼습니다. 컴투스는 흑자/적자 전환 보도가 엇갈려, 위메이드·데브시스터즈 등은 미수집이라 제외했습니다.',
+  src:'인사이트·뉴스토마토(3N1K·시프트업·카카오게임즈), 전자신문(넥슨), 한국센터(엔씨), 게임메카(펄어비스), 아이뉴스24(웹젠)'},
+ ytd:{label:'1~3분기 누적',rows:[
+  {n:'넥슨',rev:37920,revY:'+17%',op:12088,opY:'+12%'},
+  {n:'크래프톤',rev:36330,revY:'–',op:11975,opY:'–',calc:'both'},
+  {n:'엔씨소프트',rev:20144,revY:'–',op:4068,opY:'–',calc:'op'},
+  {n:'넷마블',rev:20356,revY:'–',op:1836,opY:'–',calc:'both'},
+  {n:'펄어비스',rev:6226,revY:'–',op:3004,opY:'–',calc:'both'}],
+  miss:'넥슨(매출·영업이익)과 엔씨(매출 2조 144억원)만 보도된 누적 수치이고, 나머지는 1·2·3분기 수치를 더한 계산값입니다(표에 "계산" 표시). 펄어비스는 2분기부터 계속영업 기준으로 재작성돼 합산에 기준 차이가 있을 수 있습니다. 엔씨는 올해 매출 가이던스 하단 2조원을 3분기 누적으로 조기 달성. 카카오게임즈·시프트업·웹젠은 분기가 모두 확인되지 않아 제외했습니다.',
+  src:'각 분기 출처 + 전자신문(넥슨 누적), 한국센터(엔씨 누적)'}
+};
+const PD={
+ mobile:{
+  q1:[{n:'크래프톤',v:7027},{n:'카카오게임즈',v:550}],
+  q2:[{n:'크래프톤',v:4510,calc:true,t:'상반기 모바일 1조 1,537억원(Sensor Tower 환산 $810M)에서 1분기를 뺀 계산값'},{n:'엔씨소프트',v:1853,t:'리니지M·2M·W 모바일 3종 합산'}],
+  q3:[{n:'크래프톤',v:5043},{n:'엔씨소프트',v:1622,t:'모바일 3종 합산. 모바일 캐주얼 1,719억원은 별도 집계'}]},
+ pc:{
+  q1:[{n:'크래프톤',v:3639},{n:'엔씨소프트',v:3184,t:'역대 분기 최대 PC 매출'},{n:'카카오게임즈',v:279}],
+  q2:[{n:'크래프톤',v:5000,min:true,t:'분기 PC 매출 사상 처음 5,000억원 돌파(정확한 금액은 보도되지 않음)'},{n:'엔씨소프트',v:3438}],
+  q3:[{n:'엔씨소프트',v:2894},{n:'크래프톤',v:2389,t:'전년 동기 대비 PUBG PC 유료화 콘텐츠 감소'}]},
+ miss:{
+  mobile:'넥슨·넷마블·펄어비스·시프트업·웹젠·컴투스 등은 모바일 매출을 따로 공개하지 않았거나 이번에 보도에서 확인하지 못해 순위에 없습니다(미수집). 크래프톤 2분기는 계산값입니다. 엔씨는 모바일 3종만 집계했습니다.',
+  pc:'넥슨·펄어비스·넷마블·시프트업·웹젠 등은 PC 매출을 따로 공개하지 않았거나 이번에 보도에서 확인하지 못해 순위에 없습니다(미수집). 참고로 펄어비스는 붉은사막(PC·콘솔) 매출이 1분기 2,665억원, 2분기 1,361억원, 3분기 406억원으로 보도됐으나 회사 PC 매출 전체는 아닙니다.'}
+};
 const AN=[ // 2025 연간 (억원). op:null = 이번에 수집 못함
  {n:'넥슨',rev:45072,op:null,c:'c1'},
  {n:'크래프톤',rev:33266,op:null,c:'c2'},
@@ -223,6 +307,17 @@ const AN=[ // 2025 연간 (억원). op:null = 이번에 수집 못함
 const fmtR=v=>fmtKRW(Math.round(v));
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
+const FX=1325; // 원/달러, 2026-12-03 서울 외환시장 기준 근사값
+function krwOf(n,u){const eok=n*(u==='B'?10:0.01)*FX/10; // $1B=10억달러 → ×FX원
+  const won=n*(u==='B'?1e9:1e6)*FX; const eo=won/1e8;
+  if(eo>=10000){const j=eo/10000;return '약 '+(j>=100?Math.round(j):j.toFixed(1))+'조원'}
+  return '약 '+Math.round(eo).toLocaleString('ko-KR')+'억원'}
+const USD_RE=/\$([\d,]*\.?\d+)\s?(B|M)/g;
+function withKRW(str){return str.replace(USD_RE,(m,n,u)=>m+'('+krwOf(parseFloat(n.replace(/,/g,'')),u)+')')}
+function krwNodes(str){const f=document.createDocumentFragment();let last=0,m;USD_RE.lastIndex=0;
+  while((m=USD_RE.exec(str))){f.append(document.createTextNode(str.slice(last,m.index+m[0].length)));
+    const sp=document.createElement('span');sp.className='krw';sp.textContent='≈'+krwOf(parseFloat(m[1].replace(/,/g,'')),m[2]).replace('약 ','');f.append(sp);last=m.index+m[0].length;}
+  f.append(document.createTextNode(str.slice(last)));return f;}
 function el(tag,attrs,...kids){
   const e=document.createElement(tag);
   for(const k in (attrs||{})){
@@ -231,7 +326,7 @@ function el(tag,attrs,...kids){
     else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
     else e.setAttribute(k,v===true?'':v);
   }
-  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:krwNodes(String(c))); }
   return e;
 }
 const fmtB=v=>"$"+(v>=100? v.toFixed(1): v>=10? v.toFixed(1): String(v))+"B";
@@ -259,12 +354,12 @@ addEventListener('scroll',hideTip,{passive:true});
 
 /* chart parts */
 function markAttrs(label,text,extra){
-  return {class:'mark',tabindex:0,'data-tip':label+'||'+text+(extra?' · '+extra:''),'aria-label':label+' '+text+(extra?' '+extra:'')};
+  return {class:'mark',tabindex:0,'data-tip':withKRW(label+'||'+text+(extra?' · '+extra:'')),'aria-label':withKRW(label+' '+text+(extra?' '+extra:''))};
 }
 function hbar(rows,{max}={}){
   const m=max||Math.max(...rows.map(r=>r.value));
   return el('div',{role:'list'}, rows.map(r=>
-    el('div',{class:'hrow mark',role:'listitem',tabindex:0,'data-tip':r.label+'||'+r.text+(r.tip?' · '+r.tip:''),'aria-label':r.label+' '+r.text},
+    el('div',{class:'hrow mark',role:'listitem',tabindex:0,'data-tip':withKRW(r.label+'||'+r.text+(r.tip?' · '+r.tip:'')),'aria-label':withKRW(r.label+' '+r.text)},
       el('div',{class:'lab'},r.label),
       el('div',{class:'tr'},
         r.loss?null:el('div',{class:'bar',style:`width:${Math.max(.5,r.value/m*(100-26))}%;background:${col(r.color||'mobile')}`}),
@@ -276,7 +371,7 @@ function colchart(rows,{unit,max}={}){
   const cols=el('div',{class:'cols',role:'list'}, rows.map(r=>{
     if(r.value==null) return el('div',{class:'cwrap mark',role:'listitem',tabindex:0,'data-tip':r.label+'||미수집 (보도 수치 없음)','aria-label':r.label+' 미수집'},
         el('div',{class:'cgap'},'–'));
-    return el('div',{class:'cwrap mark',role:'listitem',tabindex:0,'data-tip':r.label+'||'+r.text+(r.tip?' · '+r.tip:''),'aria-label':r.label+' '+r.text},
+    return el('div',{class:'cwrap mark',role:'listitem',tabindex:0,'data-tip':withKRW(r.label+'||'+r.text+(r.tip?' · '+r.tip:'')),'aria-label':withKRW(r.label+' '+r.text)},
       el('div',{class:'cv'},r.short||r.text),
       el('div',{class:'cbar',style:`height:${Math.max(2,r.value/m*plotH)}px;background:${col(r.color||'mobile')}`}));
   }));
@@ -341,7 +436,7 @@ function vGlobalAll(){
       tile('PC','$45.9B','+5.3%','up')),
     card({title:'플랫폼별 매출: 2025 확정 vs 2026 전망',sub:'단위 $B · 회색 = 2025, 색 = 2026 전망',
       legend:legendOf([['mute','2025'],['mobile','모바일 2026'],['console','콘솔 2026'],['pc','PC 2026']]),
-      chart:()=>hbar(marketRows(),{max:130}),
+      chart:()=>hbar(marketRows(),{max:190}),
       tbl:[['플랫폼','2025','2026F'],['모바일','$113.3B','$121.1B'],['콘솔','$44.7B','$46.9B'],['PC','$43.6B','$45.9B'],['합계','$201.6B','$213.9B']],
       src:'Newzoo (2025 확정치·2026 전망)',
       note:'콘솔은 GTA VI(11월 출시) 효과가 전망의 핵심. GTA VI가 없다면 전년 대비 하락했을 것이라는 Newzoo 분석가 발언이 보도됨.'}),
@@ -371,14 +466,19 @@ function vGlobalMobile(){
       tile('2분기 게임 IAP','$19.2B','전년 대비 -4.5%','down'),
       tile('2025 연간 IAP','$81.8B','Sensor Tower')),
     card({title:'월별 글로벌 모바일 게임 소비자 지출',sub:'단위 $B · App Store + Google Play',
-      chart:()=>colchart(rows,{unit:'$B, 0부터 시작 · “–”는 보도 수치를 수집하지 못한 달',max:8}),
+      chart:()=>colchart(rows,{unit:'$B (1$B ≈ 1조 3,250억원), 0부터 시작 · “–”는 보도 수치를 수집하지 못한 달',max:8}),
       tbl:[['월','지출','전월 대비'],...D.monthly.map(x=>[x.m,x.v==null?'미수집':'$'+x.v+'B',x.mom||'–'])],
       src:'Sensor Tower 월간 리포트(1·7·8·9·10월)',
       note:'Sensor Tower 수치는 서드파티 안드로이드 마켓을 제외하고 중국은 iOS만 집계해, Newzoo 시장 규모($121.1B)와 직접 비교할 수 없습니다. 11월 이후는 아직 미공개.'}),
+    card({title:'글로벌 모바일 퍼블리셔 TOP (2026 상반기)',sub:'단위 $B · App Store+Google Play IAP · 9·10위는 미수집',
+      chart:()=>hbar([['텐센트',5.03,'c1'],['센추리 게임즈',1.93,'c2'],['스코플리',1.53,'c3'],['마이크로소프트',1.36,'c4'],['드림 게임즈',1.23,'c5'],['플레이릭스',1.18,'c6'],['마이크로펀',1.06,'c7'],['테이크투',1.04,'c8']].map((r,i)=>({label:(i+1)+'  '+r[0],value:r[1],text:'$'+r[1]+'B',color:r[2]})),{max:9}),
+      tbl:[['순위·퍼블리셔','상반기 IAP'],['1 텐센트','$5.03B'],['2 센추리 게임즈','$1.93B (+4%)'],['3 스코플리','$1.53B (-8%)'],['4 마이크로소프트','$1.36B (-7%)'],['5 드림 게임즈','$1.23B'],['6 플레이릭스','$1.18B'],['7 마이크로펀','$1.06B'],['8 테이크투','$1.04B']],
+      src:'Sensor Tower (WN Hub·GameDev Reports 보도)',
+      note:'TOP10 합계는 $16.3B로 보도됨. 7월 한 달 기준으로도 텐센트 $691.8M, 센추리 게임즈 $311.9M으로 1·2위. 한국 회사는 이 표에 없으며, 크래프톤의 모바일(PUBG 모바일·BGMI·피스키퍼 엘리트)은 상반기 $810M(+20.2%)로 보도됨.'}),
     card({title:'월별 글로벌 매출 1위 타이틀',sub:'Sensor Tower 월간 순위',
       chart:()=>el('div',null,table(['월','1위'],D.monthly.filter(x=>x.top).map(x=>[x.m,x.top]))),
       src:'Sensor Tower 월간 리포트',
-      note:'2~6월 1위는 이번 수집에서 확인하지 못했습니다. 10월에 로블록스가 왕자영요를 제치고 1위.'}),
+      note:'2~5월 1위는 이번 수집에서 확인하지 못했습니다. 6월은 화이트아웃 서바이벌이 1위, 10월에는 로블록스가 왕자영요를 제치고 1위.'}),
     card({title:'3분기 글로벌 모바일 게임 매출 TOP 10',sub:'7~9월 합산 · 우측은 직전 분기 대비 순위 변화',
       chart:()=>el('ol',{class:'rank'},D.q3top.map((r,i)=>el('li',null,el('span',{class:'no'},i+1),el('span',null,r[0]),el('span',{class:'mv'},r[1])))),
       tbl:[['순위','타이틀','변동'],...D.q3top.map((r,i)=>[String(i+1),r[0],r[1]])],
@@ -410,30 +510,34 @@ function vGlobalPC(){
       tbl:[['상반기','신작 비중'],...s.newShare.map(r=>[r[0],r[1]+'%'])],
       src:'Alinea Analytics',
       note:'신작보다 구작(할인·번들·DLC)에서 매출이 나오는 구조가 더 강해지는 추세.'}),
-    card({title:'2026 상반기 Steam 신작 매출 TOP 3',sub:'단위 백만 달러 · 추정',
-      chart:()=>hbar(s.top.map(r=>({label:r[0],value:r[1],text:'$'+r[1]+'M',color:'pc'})),{max:240}),
-      tbl:[['타이틀','추정 매출'],...s.top.map(r=>[r[0],'$'+r[1]+'M'])],
-      src:'Alinea Analytics (TechSpot 보도)'})
+    card({title:'2026 상반기 Steam 신작 매출 (회사별)',sub:'단위 백만 달러 · Alinea 추정 · 상위 5위 중 4개(4위 미확인)',
+      chart:()=>hbar([['1  마이크로소프트 · Forza Horizon 6',197.7,'c7'],['2  캡콤 · Resident Evil Requiem',194.5,'c8'],['3  펄어비스 · Crimson Desert',190.1,'c5'],['5  크래프톤 · Subnautica 2',133.6,'c2']].map(r=>({label:r[0],value:r[1],text:'$'+r[1]+'M',color:r[2]})),{max:420}),
+      tbl:[['순위·회사 · 게임','추정 매출'],['1 마이크로소프트 · Forza Horizon 6','$197.7M'],['2 캡콤 · Resident Evil Requiem','$194.5M'],['3 펄어비스 · Crimson Desert','$190.1M'],['5 크래프톤(언노운 월즈) · Subnautica 2','$133.6M']],
+      src:'Alinea Analytics (TechSpot·경향신문 보도)',
+      note:'4위 타이틀과 회사는 이번에 확인하지 못했습니다. 회사 전체의 PC 매출 순위는 공개 자료가 없어 한국 PC 탭의 회사별 순위만 제공합니다.'})
   ];
 }
 function vKrAll(){
-  const k=D.kr;
-  const yo=(a)=>a.map(r=>[r[0],fmtKRW(r[1]),r[2]]);
+  const Q=QD[state.q], rows=Q.rows;
+  const byRev=rows.slice().sort((x,y)=>y.rev-x.rev);
+  const byOp=rows.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op);
+  const top=byRev[0], topOp=byOp[0];
+  const mk=(c,k)=>c.calc==='both'||c.calc===k?' (계산)':'';
   return [
-    hero('2026 3분기 매출 1위 — 넥슨','1조 2,312억','영업이익 3,718억원 · 매출 +17%, 영업이익 +11% (전년 동기 대비)'),
+    hero(Q.label+' 매출 1위 — '+top.n, fmtKRW(top.rev), '영업이익 1위 '+topOp.n+' '+fmtKRW(topOp.op)+(top.revY!=='–'?' · 매출 전년 동기 대비 '+top.revY:'')),
     el('div',{class:'tiles'},
-      tile('엔씨 매출','+90.7%','6,865억원 · 영업이익 흑자 전환','up'),
-      tile('크래프톤 영업이익','-35.5%','매출은 +11.6%, 분기 최대','down'),
-      tile('넷마블 영업이익','-44.6%','매출 -8.8%','down')),
-    card({title:'3분기 매출 순위',sub:'단위 억원 · 기업마다 고유 색 · 막대 탭하면 전년 동기 대비',
-      chart:()=>hbar(CO.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:fmtKRW(c.rev),tip:'매출 전년 동기 대비 '+c.revY,color:c.c})),{max:14500}),
-      tbl:[['순위·회사','3Q 매출','YoY'],...CO.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>[(i+1)+' '+c.n,fmtKRW(c.rev),c.revY])],
-      src:'인사이트 3N1K 정리, 전자신문, 한국센터, 게임메카, 뉴스토마토, 아이뉴스24'}),
-    card({title:'3분기 영업이익 순위',sub:'단위 억원 · 적자는 막대 없이 표기',
-      chart:()=>hbar(CO.slice().sort((x,y)=>y.op-x.op).map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:c.op<0?'▼ 적자 '+fmtKRW(-c.op):fmtKRW(c.op),tip:'영업이익 전년 동기 대비 '+c.opY,color:c.c})),{max:4800}),
-      tbl:[['순위·회사','3Q 영업이익','YoY'],...CO.slice().sort((x,y)=>y.op-x.op).map((c,i)=>[(i+1)+' '+c.n,c.op<0?'적자 '+fmtKRW(-c.op):fmtKRW(c.op),c.opY])],
+      tile('매출 1위',top.n,fmtKRW(top.rev)),
+      tile('영업이익 1위',topOp.n,fmtKRW(topOp.op)),
+      tile('집계 회사',rows.length+'곳','수치 확인된 회사만')),
+    card({title:Q.label+' 매출 순위',sub:'단위 억원 · 기업마다 고유 색 · 막대 탭하면 전년 동기 대비',
+      chart:()=>hbar(byRev.map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:fmtKRW(c.rev)+mk(c,'rev'),tip:'전년 동기 대비 '+c.revY,color:QCOL[c.n]})),{max:byRev[0].rev*1.38}),
+      tbl:[['순위·회사','매출','YoY'],...byRev.map((c,i)=>[(i+1)+' '+c.n,fmtKRW(c.rev)+mk(c,'rev'),c.revY])],
+      src:Q.src}),
+    card({title:Q.label+' 영업이익 순위',sub:'단위 억원 · 적자는 막대 없이 표기',
+      chart:()=>hbar(byOp.map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:(c.op<0?'▼ 적자 '+fmtKRW(-c.op):fmtKRW(c.op))+mk(c,'op'),tip:'전년 동기 대비 '+c.opY,color:QCOL[c.n]})),{max:byOp[0].op*1.45}),
+      tbl:[['순위·회사','영업이익','YoY'],...byOp.map((c,i)=>[(i+1)+' '+c.n,(c.op<0?'적자 '+fmtKRW(-c.op):fmtKRW(c.op))+mk(c,'op'),c.opY])],
       src:'위와 동일',
-      note:'펄어비스·시프트업은 영업이익 207억원으로 동률(각각 다른 보도). 펄어비스 감소율은 보도 제목(-7.7%)과 본문(-8.8%)이 달라 본문 수치를 썼습니다. 컴투스는 흑자/적자 전환 보도가 엇갈려, 위메이드·데브시스터즈 등은 미수집이라 제외했습니다. 넥써쓰는 영업손실 47억원(적자 전환)으로만 보도됨.'}),
+      note:Q.miss}),
     card({title:'2025 연간 매출 순위 (비상장 포함)',sub:'단위 억원 · 감사보고서·연간 실적 기준 · 위 3분기 순위와 기간이 다름',
       chart:()=>hbar(AN.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:(c.approx?'약 ':'')+fmtR(c.rev),tip:c.y||'',color:c.c})),{max:56000}),
       tbl:[['순위·회사','2025 매출','비고'],...AN.slice().sort((x,y)=>y.rev-x.rev).map((c,i)=>[(i+1)+' '+c.n,(c.approx?'약 ':'')+fmtR(c.rev),c.y||'–'])],
@@ -454,13 +558,29 @@ function vKrAll(){
       note:'크래프톤·넷마블의 누적 수치는 수집하지 않았습니다. 기업 실적은 모바일·PC·콘솔 합산이며 플랫폼별로 나눌 수 없습니다.'})
   ];
 }
+function platView(kind){
+  const q=state.q==='ytd'?'q3':state.q;
+  const nm=kind==='mobile'?'모바일':'PC';
+  const list=PD[kind][q].slice().sort((x,y)=>y.v-x.v);
+  const lab=QD[q].label, top=list[0];
+  const fm=c=>fmtKRW(c.v)+(c.min?' 이상':'')+(c.calc?' (계산)':'');
+  const cards=[
+    hero('한국 게임사 '+lab+' '+nm+' 매출 1위 — '+top.n, fmtKRW(top.v)+(top.min?' 이상':''), '플랫폼별 수치를 공개·보도한 회사만 집계'),
+    el('div',{class:'tiles'},
+      tile('1위',top.n,fm(top)),
+      list[1]?tile('2위',list[1].n,fm(list[1])):tile('2위','–','집계 없음'),
+      tile('집계 회사',list.length+'곳','나머지는 미수집')),
+    card({title:lab+' '+nm+' 매출 순위 (회사별)',sub:'단위 억원 · 기업 고유 색 · 막대 탭하면 설명',
+      chart:()=>hbar(list.map((c,i)=>({label:(i+1)+'  '+c.n,value:c.v,text:fm(c),tip:c.t||'',color:QCOL[c.n]})),{max:list[0].v*1.4}),
+      tbl:[['순위·회사',nm+' 매출','비고'],...list.map((c,i)=>[(i+1)+' '+c.n,fm(c),c.t||'–'])],
+      src:kind==='mobile'?'디지털데일리(크래프톤 1Q), 모바일게이머(크래프톤 상반기), 이코노미스트(크래프톤 3Q), 딜사이트·비즈워치(엔씨), 네이버 증권 리포트(카카오게임즈)':'디지털데일리(크래프톤 1Q), 아이뉴스24(크래프톤 2Q), 이코노미스트(크래프톤 3Q), 머니투데이·딜사이트·비즈워치(엔씨), 네이버 증권 리포트(카카오게임즈)',
+      note:PD.miss[kind]})
+  ];
+  return cards;
+}
 function vKrMobile(){
   return [
-    hero('국내 구글플레이 매출 상위 20위 중 중국계','8개','10월 기준 · 한국 게임 9개, 기타 국가 3개'),
-    el('div',{class:'tiles'},
-      tile('올해 1위 교체','4번','양대 마켓 정상 변동'),
-      tile('도깨비의세계','400억원','출시 한 달 매출 (10/8 출시)'),
-      tile('아이온2 모바일','$38M','9월 기준 누적 IAP')),
+    ...platView('mobile'),
     card({title:'구글플레이 매출 상위 20위 — 게임 국적',sub:'2026년 10월',
       chart:()=>segbar([
         {label:'한국 9',value:9,text:'9개',color:'corp',inner:'9'},
@@ -476,14 +596,10 @@ function vKrMobile(){
 }
 function vKrPC(){
   return [
-    hero('아이온2 Steam 지출 (출시 후 10월 18일까지)','$29M','같은 기간 모바일 인앱결제의 78배 · 무료 플레이로 10월 출시'),
-    el('div',{class:'tiles'},
-      tile('출시 첫날 이용자','100만+','Steam'),
-      tile('Steam 글로벌 1위','7일 연속','판매 순위'),
-      tile('모바일 누적 IAP','$38M','9월 기준, 한국 다운로드 1위')),
-    textCard('이번에 수집된 한국 PC 지표',
-      '한국 PC 게임 시장 전체의 매출 규모와 PC방 점유율은 이번 수집에서 <b>확인하지 못했습니다</b>(미수집). 보도에서 확인된 한국 PC 관련 수치는 엔씨 ‘아이온2’ Steam 성과뿐입니다.<br><br>한국 게임사의 분기 실적(넥슨·크래프톤 등)은 PC·모바일 합산이라 ‘한국 · 전체’ 탭에 있습니다.',
-      '디아이투데이 (센서타워 한국 시장 리포트)')
+    ...platView('pc'),
+    textCard('엔씨 아이온2 · Steam',
+      '아이온2는 10월 Steam에 무료 플레이로 출시된 뒤 <b>출시 첫날 이용자 100만 명</b>을 넘고 <b>일주일 연속 Steam 글로벌 판매 1위</b>를 기록했습니다. 10월 18일까지 Steam 지출은 약 <b>$29M</b>으로 같은 기간 모바일 인앱결제의 78배였고, 모바일 누적 IAP는 9월 기준 $38M입니다. 아이온2 3분기 매출은 526억원(PC 게임 전체에 포함).',
+      '디아이투데이(센서타워 한국 시장 리포트), 게임메카(엔씨 3분기)')
   ];
 }
 const VIEWS={
@@ -492,20 +608,24 @@ const VIEWS={
 };
 
 /* ---------- state & render ---------- */
-const state={region:'global',plat:'all'};
-try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1];}catch(e){}
+const state={region:'global',plat:'all',q:'q3'};
+try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1]; if(['q1','q2','q3','ytd'].includes(h[2]))state.q=h[2];}catch(e){}
 const REGIONS=[['global','글로벌'],['kr','한국']];
 const PLATS=[['all','전체'],['mobile','모바일'],['pc','PC']];
+const QS=[['q1','1분기'],['q2','2분기'],['q3','3분기'],['ytd','누적']];
+const QS3=QS.slice(0,3);
 function seg(host,items,key){
   host.replaceChildren(...items.map(([k,t])=>el('button',{type:'button','aria-pressed':String(state[key]===k),onclick:()=>{state[key]=k;render();window.scrollTo({top:0})}},t)));
 }
 function render(){
   seg($('#fRegion'),REGIONS,'region'); seg($('#fPlat'),PLATS,'plat');
+  if(state.plat!=='all'&&state.q==='ytd') state.q='q3';
+  const showQ=state.region==='kr'; $('#fQ').hidden=!showQ; if(showQ) seg($('#fQ'),state.plat==='all'?QS:QS3,'q');
   const v=$('#view'); v.classList.add('fade');
   v.replaceChildren(...VIEWS[state.region+'|'+state.plat]());
   requestAnimationFrame(()=>v.classList.remove('fade'));
   hideTip();
-  try{history.replaceState(null,'','#'+state.region+'|'+state.plat)}catch(e){}
+  try{history.replaceState(null,'','#'+state.region+'|'+state.plat+'|'+state.q)}catch(e){}
 }
 function renderStatic(){
   $('#defs').replaceChildren(el('h2',null,'수치를 읽을 때 주의'),el('div',{class:'defs',style:'margin-top:6px'},
@@ -514,6 +634,7 @@ function renderStatic(){
       el('li',null,el('b',null,'Sensor Tower'),': App Store·Google Play 결제만 집계(서드파티 안드로이드·웹 상점 제외, 중국은 iOS만). 그래서 Newzoo보다 작게 나옵니다. 두 수치를 한 축에 섞지 마세요.'),
       el('li',null,el('b',null,'Alinea (Steam)'),': 추정 총매출(gross). Valve 수취액이 아니며 추정치입니다.'),
       el('li',null,el('b',null,'한국 기업 실적'),': 연결 기준 원화, 모바일·PC·콘솔 합산. 환율·일회성 비용에 따라 이익이 크게 변합니다.'),
+      el('li',null,el('b',null,'원화 환산'),': 달러 수치 옆 괄호는 1달러=1,325원(2026-12-03 서울 외환시장 기준 근사)으로 단순 환산한 값입니다. 기업이 공시한 원화 실적과는 환율이 다를 수 있습니다.'),
       el('li',null,el('b',null,'미수집'),': 2~6월 월별 모바일 지출, 한국 PC 시장 규모·PC방 점유율은 이번 수집에서 확인하지 못해 비워 두었습니다.'))));
   $('#srcs').replaceChildren(...Object.values(SRC).map(s=>el('div',null,el('a',{href:s.u,target:'_blank',rel:'noopener noreferrer'},s.n))));
 }
