@@ -54,6 +54,11 @@ h1{font-size:15px;margin:0 0 10px;font-weight:700;opacity:.9;position:relative}
 .hot span{font-size:12px;font-weight:700;color:#9a4a1f;background:#fde3d4;border-radius:999px;padding:2px 9px}
 @media (prefers-color-scheme:dark){.hot span{color:#ffd2bd;background:#4a2a3a}}
 .rk{display:inline-block;min-width:26px;text-align:center;font-weight:800;color:#fff;background:var(--acc);border-radius:8px;padding:0 7px;margin-right:6px;font-size:13px}
+.card{position:relative}
+.heart{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--mute);cursor:pointer;border-radius:50%}
+.heart[aria-pressed=true]{color:#ef5b7b}
+.card h2{padding-right:34px}
+.when{font-size:12px;color:var(--mute);margin-left:6px}
 .empty{color:var(--mute);text-align:center;padding:28px 12px;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
 .note{color:var(--mute);font-size:12.5px;margin-top:18px}
 </style>
@@ -80,10 +85,10 @@ h1{font-size:15px;margin:0 0 10px;font-weight:700;opacity:.9;position:relative}
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="분류"></div>
   <div id="list"></div>
-  <p class="note">매일 아침 새 소식이 추가됩니다. 🔥 Top은 조회·댓글·좋아요·공유·보도 매체 수 중 실제로 확인된 지표를 종합한 순위입니다. 요약은 직접 작성했고, 원문은 각 카드의 출처 링크에서 확인하세요. 확인되지 않은 소문·유출은 표시를 붙입니다.</p>
+  <p class="note">매일 아침 새 소식이 추가됩니다. ♡를 눌러 저장한 기사는 ♥ 저장 탭에 모이며 이 기기의 브라우저에 보관됩니다. 🔥 Top은 조회·댓글·좋아요·공유·보도 매체 수 중 실제로 확인된 지표를 종합한 순위입니다. 요약은 직접 작성했고, 원문은 각 카드의 출처 링크에서 확인하세요. 확인되지 않은 소문·유출은 표시를 붙입니다.</p>
 </div>
 <script>
-const CATS=[['all','전체'],['top','🔥 Top'],['game','신작·업데이트·행사'],['biz','업계·실적·채용'],['global','글로벌·e스포츠']];
+const CATS=[['all','전체'],['top','🔥 Top'],['saved','♥ 저장'],['game','신작·업데이트·행사'],['biz','업계·실적·채용'],['global','글로벌·e스포츠']];
 const CATNAME={game:'신작·업데이트',biz:'업계·실적',global:'글로벌·e스포츠'};
 // 날짜는 최신이 앞. 매일 새 항목을 맨 앞에 추가한다.
 const PRESETS=['넥슨','크래프톤','엔씨소프트','넷마블','웹젠','라이엇','모바일','PC','콘솔','e스포츠','서브컬처','MMORPG','실적','채용'];
@@ -108,8 +113,11 @@ function hotScore(i){const h=i.hot;if(!h)return 0;const L=v=>v>0?Math.log10(1+v)
 function hotChips(i){const h=i.hot||{},o=[];const f=n=>n>=10000?(n/10000).toFixed(1).replace('.0','')+'만':n.toLocaleString('ko-KR');
   if(h.rank)o.push(h.rank.of+' '+h.rank.n+'위');if(h.views)o.push('조회 '+f(h.views));if(h.comments)o.push('댓글 '+f(h.comments));if(h.likes)o.push('좋아요 '+f(h.likes));if(h.shares)o.push('공유 '+f(h.shares));if(h.media>1)o.push(h.media+'개 매체 보도');return o}
 const state={d:0,cat:'all',mine:false,cfg:false};
-let prefs=[];
-try{prefs=JSON.parse(localStorage.getItem('newsPrefs')||'[]');state.mine=localStorage.getItem('newsMine')==='1'}catch(e){}
+let prefs=[],saved=[];
+try{saved=JSON.parse(localStorage.getItem('newsSaved')||'[]');prefs=JSON.parse(localStorage.getItem('newsPrefs')||'[]');state.mine=localStorage.getItem('newsMine')==='1'}catch(e){}
+function saveSaved(){try{localStorage.setItem('newsSaved',JSON.stringify(saved))}catch(e){}}
+const isSaved=u=>saved.some(x=>x.url===u);
+function toggleSave(i,date){if(isSaved(i.url))saved=saved.filter(x=>x.url!==i.url);else saved.unshift(Object.assign({},i,{date:i.date||date,savedAt:Date.now()}));saveSaved();render()}
 function savePrefs(){try{localStorage.setItem('newsPrefs',JSON.stringify(prefs));localStorage.setItem('newsMine',state.mine?'1':'0')}catch(e){}}
 function match(i){if(!state.mine||!prefs.length)return true;const t=(i.title+' '+i.body+' '+(i.tags||[]).join(' ')).toLowerCase();return prefs.some(p=>t.includes(p.toLowerCase()))}
 function readHash(){const m=location.hash.slice(1).split('|');const i=NEWS.findIndex(x=>x.date===m[0]);if(i>=0)state.d=i;if(CATS.some(c=>c[0]===m[1]))state.cat=m[1]}
@@ -123,7 +131,7 @@ function render(){
   $('#prev').disabled=state.d>=NEWS.length-1;$('#next').disabled=state.d<=0;
   const tabs=$('#tabs');tabs.innerHTML='';
   CATS.forEach(([k,l])=>{
-    const base=day.items.filter(match);const n=k==='all'?base.length:k==='top'?base.filter(i=>hotScore(i)>0).length:base.filter(i=>i.cat===k).length;
+    const base=day.items.filter(match);const n=k==='saved'?saved.length:k==='all'?base.length:k==='top'?base.filter(i=>hotScore(i)>0).length:base.filter(i=>i.cat===k).length;
     const b=document.createElement('button');b.setAttribute('aria-pressed',state.cat===k);
     b.innerHTML=l+'<span class="n">'+n+'</span>';
     b.onclick=()=>{state.cat=k;writeHash();render()};tabs.appendChild(b)});
@@ -131,13 +139,15 @@ function render(){
   $('#mine').setAttribute('aria-pressed',state.mine);$('#cfg').setAttribute('aria-pressed',state.cfg);$('#panel').hidden=!state.cfg;
   const chips=$('#chips');chips.innerHTML='';
   [...PRESETS,...prefs.filter(p=>!PRESETS.includes(p))].forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p;b.setAttribute('aria-pressed',prefs.includes(p));b.onclick=()=>{prefs=prefs.includes(p)?prefs.filter(x=>x!==p):[...prefs,p];savePrefs();render()};chips.appendChild(b)});
-  let items=day.items.filter(i=>(state.cat==='all'||state.cat==='top'||i.cat===state.cat)&&match(i));
+  let items=state.cat==='saved'?saved.slice():day.items.filter(i=>(state.cat==='all'||state.cat==='top'||i.cat===state.cat)&&match(i));
   if(state.cat==='top')items=items.filter(i=>hotScore(i)>0).sort((a,b)=>hotScore(b)-hotScore(a)).slice(0,10);
-  if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent=state.cat==='top'?'지표(조회·댓글·좋아요·공유·보도 매체 수)가 확인된 소식이 아직 없습니다. 확인된 수치만 반영하며, 내일 아침 갱신부터 채워집니다.':(state.mine&&prefs.length)?'선택한 관심 업계에 해당하는 소식이 오늘은 없습니다. 위에서 "내 관심만 보기"를 끄면 전체를 볼 수 있어요.':(state.mine?'관심 업계를 먼저 선택해 주세요.':'이 분류에서 출처가 확인된 소식이 아직 없습니다.');list.appendChild(e);return}
+  if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent=state.cat==='saved'?'저장한 기사가 없습니다. 카드 오른쪽 위의 ♡를 누르면 여기에 모입니다.':state.cat==='top'?'지표(조회·댓글·좋아요·공유·보도 매체 수)가 확인된 소식이 아직 없습니다. 확인된 수치만 반영하며, 내일 아침 갱신부터 채워집니다.':(state.mine&&prefs.length)?'선택한 관심 업계에 해당하는 소식이 오늘은 없습니다. 위에서 "내 관심만 보기"를 끄면 전체를 볼 수 있어요.':(state.mine?'관심 업계를 먼저 선택해 주세요.':'이 분류에서 출처가 확인된 소식이 아직 없습니다.');list.appendChild(e);return}
   items.forEach(i=>{
     const c=document.createElement('article');c.className='card';
     if(state.cat==='top'){const r=document.createElement('span');r.className='rk';r.textContent=(items.indexOf(i)+1);c.appendChild(r)}
     const t=document.createElement('span');t.className='tag';t.textContent=CATNAME[i.cat];c.appendChild(t);
+    if(state.cat==='saved'&&i.date){const w=document.createElement('span');w.className='when';w.textContent=i.date.slice(5).replace('-','/');c.appendChild(w)}
+    const hb=document.createElement('button');hb.className='heart';hb.type='button';const on=isSaved(i.url);hb.setAttribute('aria-pressed',on);hb.setAttribute('aria-label',on?'저장 취소':'저장');hb.textContent=on?'♥':'♡';hb.onclick=()=>toggleSave(i,day.date);c.appendChild(hb);
     const h=document.createElement('h2');h.textContent=i.title;c.appendChild(h);
     if(i.flag){const f=document.createElement('p');f.className='flag';f.textContent='⚠ '+i.flag;c.appendChild(f)}
     const hc=hotChips(i);if(hc.length){const hd=document.createElement('div');hd.className='hot';hc.forEach(x=>{const sp=document.createElement('span');sp.textContent=x;hd.appendChild(sp)});c.appendChild(hd)}
