@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 게임 뉴스</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e6e7ea;--acc:#257de0;--chip:#f0f1f3;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1d22;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2d34;--acc:#5aa2f5;--chip:#262930}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:22px;margin:8px 0 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.date{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.date button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.date button:disabled{opacity:.35;cursor:default}
+.date select{flex:1;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .n{opacity:.6;margin-left:4px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.tag{display:inline-block;font-size:12px;color:var(--mute);background:var(--chip);border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.card h2{font-size:17px;line-height:1.4;margin:0 0 6px}
+.card p{margin:0 0 8px;font-size:15px}
+.card .src{font-size:13px;color:var(--mute)}
+.card .src a{color:var(--acc);text-decoration:none}
+.card .flag{font-size:12px;color:#b45309;margin:0 0 6px}
+@media (prefers-color-scheme:dark){.card .flag{color:#f2b05e}}
+.empty{color:var(--mute);text-align:center;padding:28px 8px;border:1px dashed var(--line);border-radius:16px}
+.note{color:var(--mute);font-size:12.5px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>오늘의 게임 뉴스</h1>
+  <p class="sub" id="sub"></p>
+  <div class="date">
+    <button id="prev" aria-label="전날">‹</button>
+    <select id="sel" aria-label="날짜 선택"></select>
+    <button id="next" aria-label="다음날">›</button>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="분류"></div>
+  <div id="list"></div>
+  <p class="note">매일 오전 8시(서울)에 새 소식이 추가됩니다. 요약은 직접 작성했고, 원문은 각 카드의 출처 링크에서 확인하세요. 확인되지 않은 소문·유출은 표시를 붙입니다.</p>
+</div>
+<script>
+const CATS=[['all','전체'],['game','신작·업데이트·행사'],['biz','업계·실적·채용'],['global','글로벌·e스포츠']];
+const CATNAME={game:'신작·업데이트',biz:'업계·실적',global:'글로벌·e스포츠'};
+// 날짜는 최신이 앞. 매일 새 항목을 맨 앞에 추가한다.
+const NEWS=[
+ {date:'2026-12-07',note:'첫 호입니다. 확인된 출처가 있는 최근 소식만 모았고, 내일부터 그날 소식이 아침 8시에 올라옵니다.',items:[
+  {cat:'global',title:'라이엇, 3대3 아케이드 축구 게임 개발 중이라는 제보',body:'내부 정보통을 인용한 보도로, 코드명은 Project G(Griffin)입니다. 캐릭터마다 고유 능력이 있고 로켓 리그나 레매치에 가까운 방식이며, 리그 오브 레전드·발로란트와 별개의 새 IP라고 합니다. 라이엇은 공식 확인을 하지 않았습니다.',flag:'비공식 제보 · 공식 발표 아님',src:'Strafe (12/4)',url:'https://www.strafe.com/news/read/riot-games-reportedly-developing-a-soccer-game-with-character-abilities/'},
+  {cat:'game',title:'12월 첫 주 업데이트: 포트나이트 챕터 7 피날레 등',body:'전차 슈팅부터 서브컬처 RPG까지 여러 게임이 12월 첫 주 업데이트를 진행합니다. 에픽게임즈는 포트나이트 챕터 7 피날레 이벤트 \'시간 종료\'를 선보입니다.',src:'엑스포츠뉴스 (12/2)',url:'https://www.xportsnews.com/article/2225166'},
+  {cat:'game',title:'12월 기대작: 진격의 거인 3, 레이튼 신작, 쁘띠플래닛, 일랜시아 모바일',body:'7년 만의 시리즈 완결편 진격의 거인 3, 전략 게임 워해머 40K: 던 오브 워 4, 레이튼 교수와 증기의 신세계가 12월에 나옵니다. 호요버스의 첫 행성 생활 시뮬레이션 쁘띠플래닛은 12월 4일 PC·모바일로 출시됐고, 넥슨 리플레이의 첫 타자 일랜시아 모바일도 예정돼 있습니다.',src:'게임메카',url:'https://www.gamemeca.com/view.php?gid=1784346'},
+  {cat:'game',title:'명조 4.0 \'영원을 밝힐 불씨\', 12월 22일 업데이트 예정',body:'쿠로게임즈가 11월 18일 4.0 버전을 발표했습니다. 새 지역은 신 연방이며 2027년까지 이어지는 연간 대형 스토리라고 합니다. 신규 공명자 7명 중 일부가 먼저 공개됐습니다.',flag:'제3자 정리 글 기준 · 공식 방송에서 변동 가능',src:'GamsGo 블로그 (11/19)',url:'https://www.gamsgo.com/ko/blog/wuwa-4-0-characters'},
+  {cat:'game',title:'리니지 클래식 24차 공성전: 군터에서 더케이연합·케레갓팀 3성 통일',body:'11월 29일 열린 24차 공성전에서 군터 서버의 더케이연합과 케레갓팀이 성 세 곳을 모두 차지했습니다. 이실로테에서는 에이지연합이 막판 각인과 수호탑 수비로 윈다우드성을 되찾았습니다. 최신 25차 결과는 확인되는 대로 올립니다.',src:'인벤글로벌',url:'https://www.invenglobal.com/articles/29253/the-k-neutrals-claim-more-castles-key-highlights-of-the-24th-siege-war'},
+  {cat:'biz',title:'3분기 게임업계: 넥슨 선두 복귀, 엔씨 흑자 전환',body:'장수 IP와 신작 흥행에 따라 실적이 갈렸습니다. 넥슨은 매출과 영업이익 선두를 되찾았고 엔씨는 영업 흑자로 돌아섰습니다. 환율 영향으로 일부 게임사 순이익은 줄었습니다.',src:'지디넷코리아 (11/13)',url:'https://zdnet.co.kr/view?no=20261113110551'},
+  {cat:'biz',title:'4분기 성적표 미리 보기: 대형 3사 \'맑음\', 중견사는 내년 반등 노려',body:'넥슨 4분기 가이던스와 증권사 추정치를 정리한 기사입니다. 여기 나온 수치는 확정 실적이 아니라 회사 가이던스와 증권사 전망이므로 실적과 구분해서 보세요.',flag:'전망치 · 확정 실적 아님',src:'뉴스웍스 (11/23)',url:'https://www.newsworks.co.kr/news/articleView.html?idxno=904082'},
+  {cat:'biz',title:'웹젠 3분기 영업이익 53억원, 신작은 2027년 출시',body:'신작 공백으로 매출 360억원, 영업이익 53억원에 그쳤습니다. 지스타 2026에서 \'디펜스 게임의 폭군이 되었다: 라스트 스테이지\'를 처음 공개했고 2027년 상반기 출시를 예고했습니다.',src:'아이뉴스24 (11/6)',url:'https://inews24.com/view/2023613'}
+ ]}
+];
+const $=s=>document.querySelector(s);
+const state={d:0,cat:'all'};
+function readHash(){const m=location.hash.slice(1).split('|');const i=NEWS.findIndex(x=>x.date===m[0]);if(i>=0)state.d=i;if(CATS.some(c=>c[0]===m[1]))state.cat=m[1]}
+function writeHash(){try{history.replaceState(null,'','#'+NEWS[state.d].date+'|'+state.cat)}catch(e){}}
+function fmt(d){const [y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return y+'년 '+m+'월 '+dd+'일 '+w+'요일'}
+function render(){
+  const day=NEWS[state.d];
+  $('#sub').textContent=day.note||'';
+  const sel=$('#sel');sel.innerHTML='';
+  NEWS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fmt(x.date);if(i===state.d)o.selected=true;sel.appendChild(o)});
+  $('#prev').disabled=state.d>=NEWS.length-1;$('#next').disabled=state.d<=0;
+  const tabs=$('#tabs');tabs.innerHTML='';
+  CATS.forEach(([k,l])=>{
+    const n=k==='all'?day.items.length:day.items.filter(i=>i.cat===k).length;
+    const b=document.createElement('button');b.setAttribute('aria-pressed',state.cat===k);
+    b.innerHTML=l+'<span class="n">'+n+'</span>';
+    b.onclick=()=>{state.cat=k;writeHash();render()};tabs.appendChild(b)});
+  const list=$('#list');list.innerHTML='';
+  const items=day.items.filter(i=>state.cat==='all'||i.cat===state.cat);
+  if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='이 분류에서 출처가 확인된 소식이 아직 없습니다.';list.appendChild(e);return}
+  items.forEach(i=>{
+    const c=document.createElement('article');c.className='card';
+    const t=document.createElement('span');t.className='tag';t.textContent=CATNAME[i.cat];c.appendChild(t);
+    const h=document.createElement('h2');h.textContent=i.title;c.appendChild(h);
+    if(i.flag){const f=document.createElement('p');f.className='flag';f.textContent='⚠ '+i.flag;c.appendChild(f)}
+    const p=document.createElement('p');p.textContent=i.body;c.appendChild(p);
+    const s=document.createElement('div');s.className='src';
+    const a=document.createElement('a');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=i.src+' ↗';
+    s.append('출처 ',a);c.appendChild(s);list.appendChild(c)});
+}
+$('#sel').onchange=e=>{state.d=+e.target.value;writeHash();render()};
+$('#prev').onclick=()=>{if(state.d<NEWS.length-1){state.d++;writeHash();render()}};
+$('#next').onclick=()=>{if(state.d>0){state.d--;writeHash();render()}};
+readHash();render();
+</script>
+</body>
+</html>
