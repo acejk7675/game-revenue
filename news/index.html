@@ -5,50 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘의 게임 뉴스</title>
 <style>
-:root{--bg:#fafafa;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e6e7ea;--acc:#257de0;--chip:#f0f1f3;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1d22;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2d34;--acc:#5aa2f5;--chip:#262930}}
+:root{--bg:#eef1f9;--card:#fff;--ink:#14163a;--mute:#6a6f90;--line:#dfe3f2;--acc:#1f2fd1;--acc2:#f3a27c;--soft:#e4e8fb;--chip:#e9ecfa;--shadow:0 6px 18px rgba(31,47,209,.08);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0c33;--card:#141856;--ink:#eef0ff;--mute:#a3a9dd;--line:#252a7a;--acc:#6f7dff;--acc2:#f3a27c;--soft:#1c2170;--chip:#1c2170;--shadow:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-.wrap{max-width:640px;margin:0 auto;padding:16px 16px 60px}
-h1{font-size:22px;margin:8px 0 2px}
-.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 60px}
+.hero{background:var(--acc);color:#fff;margin:0 -16px 16px;padding:26px 20px 22px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%}
+.hero:before{width:150px;height:150px;right:-40px;top:-50px;background:rgba(255,255,255,.12)}
+.hero:after{width:96px;height:96px;right:34px;top:34px;background:var(--acc2);opacity:.9;mix-blend-mode:normal}
+.hero small{font-size:13px;opacity:.8}
+.hero .big{font-size:30px;font-weight:800;line-height:1.25;margin:4px 0 2px;position:relative}
+.hero .big em{font-style:normal;color:#ffd2bd}
+.hero .sub{color:#fff;opacity:.8;margin:6px 0 0;position:relative}
+h1{font-size:15px;margin:0 0 10px;font-weight:700;opacity:.9;position:relative}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px;line-height:1.5}
 .date{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.date button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.date button{border:0;background:var(--card);color:var(--acc);border-radius:14px;width:44px;height:44px;font-size:20px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
 .date button:disabled{opacity:.35;cursor:default}
-.date select{flex:1;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}
+.date select{flex:1;height:44px;border:0;background:var(--card);color:var(--ink);border-radius:14px;padding:0 12px;font-size:15px;font-weight:600;box-shadow:var(--shadow)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button{flex:none;border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#fff}
 .tabs .n{opacity:.6;margin-left:4px;font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
-.tag{display:inline-block;font-size:12px;color:var(--mute);background:var(--chip);border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.card{background:var(--card);border-radius:22px;padding:16px 18px;margin:0 0 12px;box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:999px;padding:2px 10px;margin-bottom:8px}
 .card h2{font-size:17px;line-height:1.4;margin:0 0 6px}
 .card p{margin:0 0 8px;font-size:15px}
 .card .src{font-size:13px;color:var(--mute)}
-.card .src a{color:var(--acc);text-decoration:none}
-.card .flag{font-size:12px;color:#b45309;margin:0 0 6px}
-@media (prefers-color-scheme:dark){.card .flag{color:#f2b05e}}
+.card .src a{color:var(--acc);text-decoration:none;font-weight:600}
+.card .flag{display:inline-block;font-size:12px;font-weight:600;color:#9a4a1f;background:#fde3d4;border-radius:8px;padding:2px 8px;margin:0 0 8px}
+@media (prefers-color-scheme:dark){.card .flag{color:#ffd2bd;background:#4a2a3a}}
 .pref{display:flex;gap:8px;margin:0 0 12px}
-.pref button{flex:1;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:14px;cursor:pointer}
+.pref button{flex:1;height:44px;border:0;background:var(--card);color:var(--acc);border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
 .pref button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.panel{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:14px 16px;margin:0 0 12px}
 .panel h3{font-size:14px;margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .chips button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button{color:var(--ink)}
 .add{display:flex;gap:6px}
 .add input{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}
 .add button{height:38px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
 .panel .hint{color:var(--mute);font-size:12.5px;margin:8px 0 0}
-.empty{color:var(--mute);text-align:center;padding:28px 8px;border:1px dashed var(--line);border-radius:16px}
+.empty{color:var(--mute);text-align:center;padding:28px 12px;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
 .note{color:var(--mute);font-size:12.5px;margin-top:18px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>오늘의 게임 뉴스</h1>
-  <p class="sub" id="sub"></p>
+  <div class="hero">
+    <h1>오늘의 게임 뉴스</h1>
+    <small id="dt"></small>
+    <div class="big" id="big"></div>
+    <p class="sub" id="sub"></p>
+  </div>
   <div class="date">
     <button id="prev" aria-label="전날">‹</button>
     <select id="sel" aria-label="날짜 선택"></select>
@@ -94,7 +107,7 @@ function writeHash(){try{history.replaceState(null,'','#'+NEWS[state.d].date+'|'
 function fmt(d){const [y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return y+'년 '+m+'월 '+dd+'일 '+w+'요일'}
 function render(){
   const day=NEWS[state.d];
-  $('#sub').textContent=day.note||'';
+  $('#sub').textContent=day.note||'';$('#dt').textContent=fmt(day.date);$('#big').innerHTML='오늘의 소식 <em>'+day.items.length+'건</em>';
   const sel=$('#sel');sel.innerHTML='';
   NEWS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fmt(x.date);if(i===state.d)o.selected=true;sel.appendChild(o)});
   $('#prev').disabled=state.d>=NEWS.length-1;$('#next').disabled=state.d<=0;
