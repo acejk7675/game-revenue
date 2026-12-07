@@ -50,6 +50,7 @@ h1{font-size:20px;line-height:1.3;margin:0;font-weight:700}
 .hero .k{font-size:13px;color:var(--tx2)}
 .hero .v{font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px;overflow-wrap:anywhere}
 .hero .v{font-size:52px}
+.trend{overflow-x:auto}.trend td,.trend th{white-space:nowrap;padding-left:3px;padding-right:3px;font-size:12px}
 .krw{font-size:.62em;font-weight:500;color:var(--tx2);margin-left:5px;white-space:nowrap}
 .hero .v .krw,.tile .n .krw{display:block;margin:2px 0 0;font-size:.36em}
 .tile .n .krw{font-size:12.5px}
@@ -127,6 +128,7 @@ ol.rank .mv{font-size:12px;color:var(--tx2);white-space:nowrap}
     <div class="seg" id="fRegion" aria-label="지역"></div>
     <div class="seg" id="fPlat" aria-label="플랫폼"></div>
     <div class="seg" id="fQ" aria-label="기간" hidden></div>
+    <div class="seg" id="fY" aria-label="연도" hidden></div>
   </div>
   <main id="view" aria-live="polite"></main>
   <section class="card" id="defs"></section>
@@ -198,6 +200,30 @@ const SRC = {
   krP8:{n:"WN Hub — 글로벌 모바일 퍼블리셔 상반기",u:"https://wnhub.io/news/stores-and-publishing/item-51452"},
   krP9:{n:"GameDev Reports — Sensor Tower 퍼블리셔",u:"https://gamedevreports.substack.com/p/sensor-tower-the-gaming-market-in"},
   krP10:{n:"경향신문 — Steam 신작 매출 5위(서브노티카2)",u:"https://sports.khan.co.kr/en/article/202607271013007"},
+  yN1:{n:"아주경제 — 넥슨 2020 연간",u:"https://www.ajunews.com/view/20210209154659474"},
+  yN2:{n:"바이라인 — 넥슨 2021 연간",u:"https://byline.network/2022/02/16-178/"},
+  yN3:{n:"더팩트 — 넥슨 2022 연간",u:"https://news.tf.co.kr/read/ogmeta/2074842.htm"},
+  yN4:{n:"뉴스토마토 — 넥슨 2023 연간",u:"https://newstomato.com/ReadNews.aspx?no=1219263"},
+  yN5:{n:"뉴스토마토 — 넥슨 2024 연간",u:"https://newstomato.com/ReadNews.aspx?no=1253496"},
+  yK1:{n:"딜사이트 — 크래프톤 2021 연간",u:"https://dealsite.co.kr/articles/83626"},
+  yK2:{n:"키움증권 리포트 — 크래프톤 2022·2023",u:"https://bbn.kiwoom.com/rfCR10928"},
+  yK3:{n:"마이데일리 — 크래프톤 2024 연간",u:"https://mydaily.co.kr/page/view/2025021116452141166"},
+  yK4:{n:"한경닷컴 — 크래프톤 2025 연간",u:"https://www.hankyung.com/article/202602094103g"},
+  yC1:{n:"딜사이트 — 엔씨 2020 연간",u:"https://dealsite.co.kr/articles/70723"},
+  yC2:{n:"서울신문 — 엔씨 2022·2023",u:"https://m.seoul.co.kr/news/2024/02/08/20240208500140"},
+  yC3:{n:"전자신문 — 엔씨·펄어비스 2024",u:"https://m.etnews.com/20250211000452"},
+  yM1:{n:"세계일보 — 3N 2020 연간",u:"https://www.segye.com/newsView/20210404507790"},
+  yM2:{n:"블록미디어 — 넷마블 2021·2022",u:"https://www.blockmedia.co.kr/archives/295970"},
+  yM3:{n:"머니투데이방송 — 넷마블 2022~2024",u:"https://news.mtn.co.kr/news-detail/2025021317230371595"},
+  yM4:{n:"아이뉴스24 — 넷마블 2024 연간",u:"https://www.inews24.com/view/1813536"},
+  yG1:{n:"CEO스코어데일리 — 카카오게임즈 2021",u:"https://ceoscoredaily.com/page/view/2022020910284649590"},
+  yG2:{n:"딜사이트 — 카카오게임즈 2022",u:"https://dealsite.co.kr/articles/98752"},
+  yG3:{n:"아주경제 — 카카오게임즈 2023",u:"https://www.ajunews.com/view/20240210150118075"},
+  yP1:{n:"뉴시스 — 펄어비스 2020",u:"https://www.newsis.com/view/NISX20210904_0001572087"},
+  yP2:{n:"네이버증권 리포트 — 펄어비스 2021~2024",u:"https://stock.pstatic.net/stock-research/company/74/20250924_company_722609000.pdf"},
+  yP3:{n:"바이라인 — 펄어비스 2025 연간",u:"https://byline.network/2026/02/12-527/"},
+  yS1:{n:"한경매거진 — 컴투스 2021",u:"https://magazine.hankyung.com/business/article/202202234826b"},
+  yS2:{n:"메트로신문 — 스마일게이트 2022·2023",u:"https://www.metroseoul.co.kr/article/20250126500100"},
   krAion:{n:"디아이투데이 — 센서타워 한국 시장 리포트",u:"https://ditoday.com/?p=156271"}
 };
 
@@ -290,7 +316,7 @@ const PD={
 };
 const AN=[ // 2025 연간 (억원). op:null = 이번에 수집 못함
  {n:'넥슨',rev:45072,op:null,c:'c1'},
- {n:'크래프톤',rev:33266,op:null,c:'c2'},
+ {n:'크래프톤',rev:33266,op:10544,c:'c2'},
  {n:'넷마블',rev:28351,op:null,c:'c4'},
  {n:'엔씨소프트',rev:15069,op:161,c:'c3'},
  {n:'스마일게이트',rev:14365,op:3598,c:'gray',y:'매출 -5.6%, 영업이익 -30.1%'},
@@ -298,12 +324,29 @@ const AN=[ // 2025 연간 (억원). op:null = 이번에 수집 못함
  {n:'컴투스',rev:6938,op:24,c:'gray',y:'영업이익 -60.7%'},
  {n:'NHN (게임부문만)',rev:4789,op:null,c:'gray'},
  {n:'카카오게임즈',rev:4650,op:-396,c:'c6',y:'매출 약 -26%, 적자 전환'},
+ {n:'펄어비스',rev:3656,op:-148,c:'c5',y:'매출 +6.8%, 적자 전환'},
  {n:'위메이드맥스',rev:1488,op:-487,c:'gray',y:'매출 +98.5%'},
  {n:'라이온하트 스튜디오',rev:856.5,op:175.5,c:'gray',y:'매출 -7%, 영업이익 -54% (개별)'},
  {n:'XL게임즈',rev:311,op:-241.6,c:'gray'},
  {n:'IMC게임즈',rev:223,op:126,c:'gray'},
  {n:'아이언메이스',rev:105,op:-101,c:'gray'}
 ];
+const YD={
+ 2020:[{n:'넥슨',rev:31306,op:11907},{n:'엔씨소프트',rev:24162,op:8248},{n:'넷마블',rev:24848,op:2720},{n:'크래프톤',rev:16707,op:7733,calc:true},{n:'펄어비스',rev:4888,op:1573},{n:'카카오게임즈',rev:4963,op:665,calc:true}],
+ 2021:[{n:'넥슨',rev:28530,op:9516},{n:'넷마블',rev:25069,op:1510},{n:'엔씨소프트',rev:23088,op:3752},{n:'크래프톤',rev:18863,op:6396},{n:'카카오게임즈',rev:10125,op:1143},{n:'컴투스',rev:5560,op:527},{n:'펄어비스',rev:4038,op:430}],
+ 2022:[{n:'넥슨',rev:33946,op:9952},{n:'넷마블',rev:26786,op:-1087},{n:'엔씨소프트',rev:25718,op:5590},{n:'크래프톤',rev:18540,op:7516},{n:'스마일게이트',rev:15771,op:6430},{n:'카카오게임즈',rev:11477,op:1777},{n:'컴투스',rev:7177,op:68},{n:'위메이드',rev:4595,op:-831},{n:'펄어비스',rev:3857,op:164}],
+ 2023:[{n:'넥슨',rev:39323,op:12516},{n:'넷마블',rev:25021,op:-685},{n:'크래프톤',rev:19106,op:7680},{n:'엔씨소프트',rev:17798,op:1373},{n:'스마일게이트',rev:13813,op:4904},{n:'카카오게임즈',rev:10241,op:745},{n:'펄어비스',rev:3335,op:-164}],
+ 2024:[{n:'넥슨',rev:40091,op:11157},{n:'크래프톤',rev:27098,op:11825},{n:'넷마블',rev:26638,op:2156},{n:'엔씨소프트',rev:15781,op:-1092},{n:'카카오게임즈',rev:7388,op:65},{n:'펄어비스',rev:3424,op:-121}]
+};
+const YEARS=[2020,2021,2022,2023,2024,2025];
+const YMISS={
+ 2020:'컴투스·스마일게이트·위메이드 등은 2020년 수치를 이번에 수집하지 못했습니다(미수집). 크래프톤·카카오게임즈는 이듬해 증감률로 거꾸로 계산한 값(계산)입니다.',
+ 2021:'스마일게이트·위메이드 등은 2021년 수치를 이번에 수집하지 못했습니다(미수집).',
+ 2022:'크래프톤 2022년은 출처마다 달랐습니다(1조 8,411억/7,150억원 vs 1조 8,540억/7,516억원). 공시 원자료 기반 자료(7,516억원)를 썼습니다. 넷마블 매출은 한 출처만 확인된 값입니다.',
+ 2023:'위메이드·컴투스는 2023년 수치를 이번에 수집하지 못했습니다(미수집). 펄어비스 2022·2023년은 증권사 리포트 수치입니다.',
+ 2024:'스마일게이트·컴투스·위메이드는 2024년 수치를 이번에 수집하지 못했습니다(미수집). 넷마블 2023년 영업손실은 -685억원(-696억원 보도도 있음).',
+ 2025:'넥슨·넷마블·NHN의 영업이익은 이번에 확인하지 못했습니다(미수집).'
+};
 const fmtR=v=>fmtKRW(Math.round(v));
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -517,7 +560,48 @@ function vGlobalPC(){
       note:'4위 타이틀과 회사는 이번에 확인하지 못했습니다. 회사 전체의 PC 매출 순위는 공개 자료가 없어 한국 PC 탭의 회사별 순위만 제공합니다.'})
   ];
 }
+
+function yearRows(y){
+  if(y===2025) return AN.map(c=>({n:c.n,rev:c.rev,op:c.op,c:c.c,approx:c.approx}));
+  return YD[y].map(c=>({...c,c:QCOL[c.n]||'gray'}));
+}
+const cmpt=v=>v==null?'–':(v/10000).toFixed(2);
+const SHORT={'엔씨소프트':'엔씨','카카오게임즈':'카카오G'};
+function vKrYear(){
+  const y=+state.q.slice(1), rows=yearRows(y);
+  const byRev=rows.slice().sort((a,b)=>b.rev-a.rev);
+  const byOp=rows.filter(c=>c.op!=null).sort((a,b)=>b.op-a.op);
+  const top=byRev[0], topOp=byOp[0];
+  const mk=(c,k)=>c.calc===true?' (계산)':'';
+  const TR=['넥슨','크래프톤','엔씨소프트','넷마블','카카오게임즈','펄어비스'];
+  const cell=(n,yy,k)=>{const r=yearRows(yy).find(c=>c.n===n); if(!r||r[k]==null) return '–'; const v=r[k]; const t=(v<0?'-':'')+cmpt(Math.abs(v)); return (r.calc===true?'≈':'')+t;};
+  return [
+    hero(y+'년 한국 게임사 매출 1위 — '+top.n, fmtKRW(top.rev), '영업이익 1위 '+topOp.n+' '+fmtKRW(topOp.op)),
+    el('div',{class:'tiles'},
+      tile('매출 1위',top.n,fmtKRW(top.rev)),
+      tile('영업이익 1위',topOp.n,fmtKRW(topOp.op)),
+      tile('집계 회사',rows.length+'곳','수치 확인된 회사만')),
+    card({title:y+'년 매출 순위',sub:'단위 억원 · 연결 기준 · 기업 고유 색',
+      chart:()=>hbar(byRev.map((c,i)=>({label:(i+1)+'  '+c.n,value:c.rev,text:(c.approx?'약 ':'')+fmtKRW(c.rev)+mk(c),color:c.c})),{max:byRev[0].rev*1.38}),
+      tbl:[['순위·회사','매출'],...byRev.map((c,i)=>[(i+1)+' '+c.n,(c.approx?'약 ':'')+fmtKRW(c.rev)+mk(c)])],
+      src:'아래 출처 목록 참고',
+      note:YMISS[y]}),
+    card({title:y+'년 영업이익 순위',sub:'단위 억원 · 적자는 막대 없이 표기',
+      chart:()=>hbar(byOp.map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:(c.op<0?'▼ 적자 '+fmtKRW(-c.op):fmtKRW(c.op))+mk(c),color:c.c})),{max:byOp[0].op*1.45}),
+      tbl:[['순위·회사','영업이익'],...byOp.map((c,i)=>[(i+1)+' '+c.n,(c.op<0?'적자 '+fmtKRW(-c.op):fmtKRW(c.op))+mk(c)])],
+      src:'위와 동일'}),
+    card({title:'연도별 매출 추이 (2020~2025)',sub:'단위 조원 · 6개 회사 · ≈는 계산값 · 카카오G=카카오게임즈',
+      chart:()=>el('div',{class:'trend'},table(['회사',...YEARS.map(String)],TR.map(n=>[SHORT[n]||n,...YEARS.map(yy=>cell(n,yy,'rev'))]))),
+      src:'각 연도 순위 카드와 같음',
+      note:'– 는 이번에 수치를 확인하지 못한 칸입니다. 넥슨은 일본 상장사로 엔화 실적을 원화로 환산해 보도하며, 환율이 연도마다 다릅니다.'}),
+    card({title:'연도별 영업이익 추이 (2020~2025)',sub:'단위 조원 · -는 적자 · 카카오G=카카오게임즈',
+      chart:()=>el('div',{class:'trend'},table(['회사',...YEARS.map(String)],TR.map(n=>[SHORT[n]||n,...YEARS.map(yy=>cell(n,yy,'op'))]))),
+      src:'각 연도 순위 카드와 같음',
+      note:'2025년 넥슨·넷마블의 영업이익은 이번에 확인하지 못했습니다(미수집).'})
+  ];
+}
 function vKrAll(){
+  if(state.q[0]==='y') return vKrYear();
   const Q=QD[state.q], rows=Q.rows;
   const byRev=rows.slice().sort((x,y)=>y.rev-x.rev);
   const byOp=rows.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op);
@@ -547,7 +631,7 @@ function vKrAll(){
       chart:()=>hbar(AN.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op).map((c,i)=>({label:(i+1)+'  '+c.n,value:Math.max(c.op,0),loss:c.op<0,text:c.op<0?'▼ 적자 '+fmtR(-c.op):fmtR(c.op),tip:c.y||'',color:c.c})),{max:8500}),
       tbl:[['순위·회사','2025 영업이익'],...AN.filter(c=>c.op!=null).sort((x,y)=>y.op-x.op).map((c,i)=>[(i+1)+' '+c.n,c.op<0?'적자 '+fmtR(-c.op):fmtR(c.op)])],
       src:'위와 동일',
-      note:'넥슨·크래프톤·넷마블·NHN(게임부문)의 2025 영업이익은 이번에 확인하지 못해 순위에서 뺐습니다. 스마일게이트는 영업이익 3,598억원으로 전년보다 30.1% 감소.'}),
+      note:'넥슨·넷마블·NHN(게임부문)의 2025 영업이익은 이번에 확인하지 못해 순위에서 뺐습니다. 스마일게이트는 영업이익 3,598억원으로 전년보다 30.1% 감소.'}),
     textCard('아직 수치를 못 찾은 회사',
       '에이블게임즈, 기어스컨드(기어세컨드), 111퍼센트, 팀42, 에피드게임즈는 <b>공개 보도에서 매출을 찾지 못했습니다</b>(미수집). 111퍼센트는 재무 정보 사이트에 있으나 유료 열람이라 가져오지 못했습니다. 게임잡 전체 기업 목록은 이 환경에서 열 수 없어, 요청하신 회사와 보도에서 확인되는 회사 위주로 넣었습니다. 비상장사는 분기 실적을 공개하지 않아 연 1회 감사보고서 수치만 존재합니다.',null),
     card({title:'넥슨·엔씨 1~3분기 누적',sub:'3분기 누적 기준',
@@ -559,7 +643,7 @@ function vKrAll(){
   ];
 }
 function platView(kind){
-  const q=state.q==='ytd'?'q3':state.q;
+  const q=(state.q==='ytd'||state.q[0]==='y')?'q3':state.q;
   const nm=kind==='mobile'?'모바일':'PC';
   const list=PD[kind][q].slice().sort((x,y)=>y.v-x.v);
   const lab=QD[q].label, top=list[0];
@@ -609,7 +693,7 @@ const VIEWS={
 
 /* ---------- state & render ---------- */
 const state={region:'global',plat:'all',q:'q3'};
-try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1]; if(['q1','q2','q3','ytd'].includes(h[2]))state.q=h[2];}catch(e){}
+try{const h=location.hash.slice(1).split('|'); if(h[0]==='global'||h[0]==='kr')state.region=h[0]; if(['all','mobile','pc'].includes(h[1]))state.plat=h[1]; if(['q1','q2','q3','ytd','y2020','y2021','y2022','y2023','y2024','y2025'].includes(h[2]))state.q=h[2];}catch(e){}
 const REGIONS=[['global','글로벌'],['kr','한국']];
 const PLATS=[['all','전체'],['mobile','모바일'],['pc','PC']];
 const QS=[['q1','1분기'],['q2','2분기'],['q3','3분기'],['ytd','누적']];
@@ -619,8 +703,9 @@ function seg(host,items,key){
 }
 function render(){
   seg($('#fRegion'),REGIONS,'region'); seg($('#fPlat'),PLATS,'plat');
-  if(state.plat!=='all'&&state.q==='ytd') state.q='q3';
-  const showQ=state.region==='kr'; $('#fQ').hidden=!showQ; if(showQ) seg($('#fQ'),state.plat==='all'?QS:QS3,'q');
+  if(state.plat!=='all'&&(state.q==='ytd'||state.q[0]==='y')) state.q='q3';
+  const showQ=state.region==='kr'; $('#fQ').hidden=!showQ; if(showQ){ seg($('#fQ'),state.plat==='all'?[...QS,['y2025','연도']]:QS3,'q'); if(state.plat==='all'){const b=$('#fQ').lastElementChild; b.setAttribute('aria-pressed',String(state.q[0]==='y'));} }
+  const showY=showQ&&state.plat==='all'&&state.q[0]==='y'; $('#fY').hidden=!showY; if(showY) seg($('#fY'),YEARS.map(y=>['y'+y,String(y)]),'q');
   const v=$('#view'); v.classList.add('fade');
   v.replaceChildren(...VIEWS[state.region+'|'+state.plat]());
   requestAnimationFrame(()=>v.classList.remove('fade'));
